@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Wasteland Clans</title>
+<style>
+:root{
+--bg:#070b06;--panel:#0e150c;--panel2:#131d10;--metal:#1a231a;--line:#2f4d2c;--line2:#4a7a42;
+--phos:#49ff7a;--phosdim:#8fdc9a;--phosdark:#1d6b34;--amber:#ffb000;--amber2:#ffcf5e;--rust:#c96a2a;
+--rad:#8dff3f;--cyan:#41d9ff;--red:#ff5340;--ink:#d6ffe0;--dim:#7fa886;--scrim:rgba(3,7,3,.82);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:"Courier New",ui-monospace,Menlo,Consolas,monospace;color:var(--ink);font-size:clamp(12px,1.35vw,15px)}
+button,select{font-family:inherit;font-size:inherit}
+#game{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:900;background:repeating-linear-gradient(0deg,rgba(0,0,0,.20) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:flick 4s infinite steps(60)}
+#crt::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(2,6,2,.55) 100%)}
+#crt::after{content:"";position:absolute;left:0;right:0;height:90px;background:linear-gradient(180deg,transparent,rgba(120,255,150,.045),transparent);animation:band 7s linear infinite}
+@keyframes band{0%{top:-15%}100%{top:110%}}
+@keyframes flick{0%,100%{opacity:.9}50%{opacity:.82}72%{opacity:.95}}
+.hidden{display:none!important}
+.hz{height:6px;background:repeating-linear-gradient(45deg,#cf8d13 0 10px,#141410 10px 20px);border-top:1px solid #000;border-bottom:1px solid #000}
+.btn{background:linear-gradient(180deg,#243322,#131d11);border:1px solid var(--line2);color:var(--phos);padding:.65em 1.1em;letter-spacing:.12em;font-weight:700;cursor:pointer;border-radius:3px;text-shadow:0 0 6px rgba(73,255,122,.55);box-shadow:inset 0 1px 0 rgba(160,255,180,.18),inset 0 -6px 12px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.6);transition:box-shadow .12s,transform .05s,border-color .12s;text-transform:uppercase}
+.btn:hover{border-color:var(--phos);box-shadow:inset 0 1px 0 rgba(160,255,180,.2),0 0 14px rgba(73,255,122,.35),0 2px 6px rgba(0,0,0,.6)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.4)}
+.btn.amber{background:linear-gradient(180deg,#6e4c12,#3a290b);border-color:var(--amber);color:var(--amber2);text-shadow:0 0 8px rgba(255,176,0,.6)}
+.btn.amber:hover{border-color:var(--amber2);box-shadow:0 0 16px rgba(255,176,0,.45)}
+.btn.red{background:linear-gradient(180deg,#5c1d16,#31100c);border-color:var(--red);color:#ffb0a6;text-shadow:0 0 8px rgba(255,83,64,.6)}
+.btn.sm{padding:.4em .7em;font-size:.85em}
+.tbtn{background:linear-gradient(180deg,#1c2a1a,#101810);border:1px solid var(--line);color:var(--phosdim);width:2.5em;height:2.5em;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;font-weight:700}
+.tbtn:hover{border-color:var(--phos);color:var(--phos)}
+.tbtn svg{width:1.3em;height:1.3em}
+select{background:#0d150b;color:var(--phos);border:1px solid var(--line2);padding:.45em .5em;border-radius:3px;cursor:pointer;text-shadow:0 0 5px rgba(73,255,122,.4)}
+select:focus{outline:1px solid var(--phosdark)}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:.7em;padding:.45em .7em;background:linear-gradient(180deg,#141d11,#0b110a);border-bottom:2px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.7),inset 0 -1px 0 rgba(73,255,122,.12);flex-wrap:wrap}
+.res{display:flex;align-items:center;gap:.45em;background:#0a1009;border:1px solid var(--line);border-radius:3px;padding:.28em .6em;min-width:7.5em;box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+.res svg{width:1.5em;height:1.5em;flex:none;filter:drop-shadow(0 0 4px currentColor)}
+.resCol{display:flex;flex-direction:column;gap:2px;flex:1}
+.resVal{font-weight:700;letter-spacing:.05em;line-height:1;font-size:1.02em}
+.bar{height:4px;background:#060a05;border:1px solid #1c2a1a;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0%;transition:width .3s}
+#resCaps{color:var(--amber2)}#resCaps .bar i{background:linear-gradient(90deg,#8a5c10,var(--amber))}
+#resSludge{color:var(--rad)}#resSludge .bar i{background:linear-gradient(90deg,#2c6b12,var(--rad))}
+#resTech{color:var(--cyan)}
+#bunkerBadge{display:flex;align-items:center;gap:.4em;border:1px solid var(--amber);color:var(--amber2);padding:.3em .7em;border-radius:3px;background:#171207;font-weight:700;text-shadow:0 0 8px rgba(255,176,0,.5);box-shadow:inset 0 0 10px rgba(255,176,0,.12)}
+#bunkerBadge svg{width:1.3em;height:1.3em}
+#topBtns{margin-left:auto;display:flex;gap:.45em;align-items:center}
+#modeBanner{position:fixed;top:4.2em;left:50%;transform:translateX(-50%);z-index:90;background:var(--scrim);border:1px solid var(--rust);padding:.5em 1.2em;border-radius:3px;text-align:center;box-shadow:0 0 20px rgba(201,106,42,.25);max-width:92vw}
+#bannerTitle{color:var(--amber2);font-weight:700;letter-spacing:.15em;text-shadow:0 0 8px rgba(255,176,0,.5);display:block}
+#bannerLoot{color:var(--phosdim);font-size:.9em;display:flex;gap:1em;justify-content:center;margin-top:.2em}
+#bannerLoot b{color:var(--ink)}
+#battleHud{position:fixed;top:4.2em;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:1em;background:var(--scrim);border:1px solid var(--line2);padding:.45em 1em;border-radius:3px;box-shadow:0 0 18px rgba(73,255,122,.18);flex-wrap:wrap;justify-content:center;max-width:94vw}
+#bTimer{font-size:1.35em;font-weight:700;color:var(--amber2);text-shadow:0 0 10px rgba(255,176,0,.6);min-width:3.2em;text-align:center}
+#bTimer.low{color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.5}}
+.pctWrap{display:flex;flex-direction:column;gap:2px;min-width:9em}
+.pctWrap label{font-size:.72em;color:var(--dim);letter-spacing:.15em}
+#bPctBarWrap{height:8px;background:#060a05;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+#bPctBar{height:100%;width:0%;background:linear-gradient(90deg,#7a2c12,var(--rust),var(--amber));transition:width .3s;box-shadow:0 0 8px rgba(255,176,0,.6)}
+#bPct{color:var(--amber2);font-weight:700}
+#bStars{display:flex;gap:.2em}
+#bStars svg{width:1.6em;height:1.6em}
+.starP{fill:#1a231a;stroke:#3a4a38;stroke-width:1}
+.starLit .starP{fill:var(--amber);stroke:var(--amber2);filter:drop-shadow(0 0 5px rgba(255,176,0,.9))}
+#bGained{display:flex;gap:.8em;font-size:.9em;color:var(--phosdim)}
+#bGained b{color:var(--ink)}
+#toasts{position:fixed;top:7.5em;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:.4em;align-items:center;pointer-events:none;width:min(92vw,34em)}
+.toast{background:var(--scrim);border:1px solid var(--line2);border-left:4px solid var(--phos);color:var(--ink);padding:.55em 1em;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.7),0 0 12px rgba(73,255,122,.15);animation:tin .25s ease-out;text-align:center;max-width:100%;text-shadow:0 0 5px rgba(73,255,122,.3)}
+.toast.warn{border-left-color:var(--amber);border-color:#7a5c14}
+.toast.bad{border-left-color:var(--red);border-color:#7a2c22}
+.toast.gold{border-left-color:var(--cyan);border-color:#1d5a6b;color:#cff4ff}
+@keyframes tin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.toast.out{opacity:0;transition:opacity .4s}
+#baseBar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:.6em;padding:.6em .8em calc(.6em + env(safe-area-inset-bottom));background:linear-gradient(0deg,#131c10,#0b110a);border-top:2px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.7)}
+#armyChips{display:flex;gap:.4em;flex:1;overflow-x:auto;padding:.2em 0;scrollbar-width:thin}
+.chip{display:flex;align-items:center;gap:.3em;background:#0a1009;border:1px solid var(--line);padding:.2em .5em;border-radius:3px;flex:none}
+.chip img{width:1.9em;height:1.9em}
+.chip b{color:var(--phos)}
+#baseBtns{display:flex;gap:.5em}
+#raidBtn{font-size:1.15em;padding:.6em 1.4em;animation:raidGlow 2s infinite alternate}
+@keyframes raidGlow{from{box-shadow:0 0 8px rgba(255,176,0,.25)}to{box-shadow:0 0 22px rgba(255,176,0,.6)}}
+#raidBar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:.6em;padding:.55em .8em calc(.55em + env(safe-area-inset-bottom));background:linear-gradient(0deg,#161009,#0d0a06);border-top:2px solid #6b4a1a;box-shadow:0 -4px 18px rgba(0,0,0,.8)}
+#unitBtns{display:flex;gap:.5em;flex:1;overflow-x:auto;padding:.25em 0;scrollbar-width:thin}
+.ubtn{position:relative;flex:none;width:4.4em;background:linear-gradient(180deg,#241c10,#14100a);border:1px solid #5c4620;border-radius:4px;padding:.3em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.15em;transition:border-color .12s,box-shadow .12s}
+.ubtn img{width:2.8em;height:2.8em}
+.ubtn .uc{position:absolute;top:-.4em;right:-.4em;background:var(--amber);color:#1a1206;font-weight:700;border-radius:3px;padding:0 .4em;font-size:.85em;box-shadow:0 0 8px rgba(255,176,0,.6)}
+.ubtn .un{font-size:.6em;color:var(--phosdim);letter-spacing:.03em;text-align:center;line-height:1.1;height:2.2em;overflow:hidden}
+.ubtn.sel{border-color:var(--amber);box-shadow:0 0 14px rgba(255,176,0,.5);background:linear-gradient(180deg,#3a2c12,#1c1409)}
+.ubtn.zero{opacity:.35;filter:grayscale(.7)}
+#buildCard{position:fixed;left:.8em;bottom:5.4em;z-index:95;width:min(21em,92vw);background:linear-gradient(180deg,#121a0f,#0b110a);border:1px solid var(--line2);border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.8),0 0 18px rgba(73,255,122,.12);overflow:hidden}
+#cardHead{padding:.6em .8em .4em;display:flex;align-items:center;gap:.6em}
+#cardHead img{width:2.6em;height:2.6em}
+#cardTitle{font-weight:700;color:var(--phos);text-shadow:0 0 8px rgba(73,255,122,.5);letter-spacing:.06em;flex:1;line-height:1.2}
+#cardLvl{color:var(--amber2);font-size:.85em}
+#cardX{background:none;border:none;color:var(--dim);font-size:1.2em;cursor:pointer;padding:.2em}
+#cardX:hover{color:var(--red)}
+#cardBody{padding:.4em .8em .7em;display:flex;flex-direction:column;gap:.45em}
+#cardHpWrap{display:flex;align-items:center;gap:.5em;font-size:.85em;color:var(--dim)}
+#cardHpBarWrap{flex:1;height:6px;background:#060a05;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+#cardHpBar{height:100%;background:linear-gradient(90deg,#1d6b34,var(--phos));width:100%}
+.statRow{display:flex;justify-content:space-between;font-size:.9em;border-bottom:1px dashed #1c2a1a;padding:.15em 0}
+.statRow span{color:var(--dim)}
+.statRow b{color:var(--ink)}
+.statRow b.up{color:var(--rad)}
+#cardBtns{display:flex;gap:.4em;flex-wrap:wrap;padding:.5em .8em .8em}
+#cardBtns .btn{flex:1;min-width:7em;font-size:.85em;padding:.55em .5em}
+#cardProg{height:8px;background:#060a05;border:1px solid #6b4a1a;border-radius:2px;overflow:hidden}
+#cardProg i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--amber) 0 8px,#8a5c10 8px 16px);width:0%}
+#cardTimer{font-size:.85em;color:var(--amber2);text-align:center}
+#placeBar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:.8em;padding:.6em .8em calc(.6em + env(safe-area-inset-bottom));background:linear-gradient(0deg,#0f1a0d,#0a120a);border-top:2px solid var(--phosdark)}
+#placeTitle{font-weight:700;color:var(--phos);letter-spacing:.08em}
+#placeHintEl{color:var(--dim);flex:1;font-size:.9em}
+#zoomCtl{position:fixed;right:.7em;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:.4em}
+#zoomCtl .tbtn{width:2.6em;height:2.6em;font-size:1.1em}
+#modalWrap{position:fixed;inset:0;z-index:300;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:1em;backdrop-filter:blur(2px)}
+#modal{width:min(44em,96vw);max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#141e11,#0c120a);border:2px solid var(--line2);border-radius:5px;box-shadow:0 20px 60px rgba(0,0,0,.9),0 0 30px rgba(73,255,122,.15);background-image:radial-gradient(circle 3px at 10px 10px,#5a6b52 0 2px,#1a231a 3px,transparent 4px),radial-gradient(circle 3px at calc(100% - 10px) 10px,#5a6b52 0 2px,#1a231a 3px,transparent 4px),radial-gradient(circle 3px at 10px calc(100% - 10px),#5a6b52 0 2px,#1a231a 3px,transparent 4px),radial-gradient(circle 3px at calc(100% - 10px) calc(100% - 10px),#5a6b52 0 2px,#1a231a 3px,transparent 4px),linear-gradient(180deg,#141e11,#0c120a);animation:tin .2s ease-out}
+#modalHead{display:flex;align-items:center;padding:.7em 1em;border-bottom:1px solid var(--line);gap:.6em}
+#modalTitle{flex:1;font-weight:700;font-size:1.15em;color:var(--amber2);letter-spacing:.2em;text-shadow:0 0 10px rgba(255,176,0,.5)}
+#modalClose{background:none;border:1px solid var(--line);color:var(--dim);width:2em;height:2em;cursor:pointer;border-radius:3px;font-size:1em}
+#modalClose:hover{color:var(--red);border-color:var(--red)}
+#modalBody{overflow-y:auto;padding:.9em 1em;display:flex;flex-direction:column;gap:.7em;scrollbar-width:thin;scrollbar-color:var(--phosdark) #0a1009}
+#modalBody::-webkit-scrollbar,#armyChips::-webkit-scrollbar,#unitBtns::-webkit-scrollbar{width:9px;height:9px}
+#modalBody::-webkit-scrollbar-track,#armyChips::-webkit-scrollbar-track,#unitBtns::-webkit-scrollbar-track{background:#0a1009;border:1px solid #162114}
+#modalBody::-webkit-scrollbar-thumb,#armyChips::-webkit-scrollbar-thumb,#unitBtns::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--phosdark),#123f20);border:1px solid #0a1009;border-radius:2px}
+#modalBody::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+.tabs{display:flex;gap:.4em}
+.tabs .btn{flex:1}
+.tabs .btn.on{border-color:var(--amber);color:var(--amber2);background:linear-gradient(180deg,#4a3610,#241a08)}
+.shopItem,.unitCard,.achRow,.campRow,.qRow{display:flex;gap:.7em;align-items:center;background:#0c130a;border:1px solid var(--line);border-radius:4px;padding:.6em}
+.shopItem img,.unitCard img{width:3.6em;height:3.6em;flex:none}
+.siBody{flex:1;min-width:0}
+.siName{font-weight:700;color:var(--phos);letter-spacing:.04em}
+.siDesc{font-size:.8em;color:var(--dim);line-height:1.3;margin:.15em 0}
+.siMeta{display:flex;gap:.8em;font-size:.8em;flex-wrap:wrap}
+.siMeta .cost{color:var(--amber2)}
+.siMeta .cost.sl{color:var(--rad)}
+.siMeta .cnt{color:var(--cyan)}
+.siMeta .lk{color:var(--red)}
+.tag{display:inline-block;font-size:.68em;border:1px solid var(--line2);color:var(--phosdim);padding:.05em .45em;border-radius:2px;margin-right:.3em;letter-spacing:.05em}
+.tag.a{border-color:#6b4a1a;color:var(--amber2)}
+.tag.c{border-color:#1d5a6b;color:var(--cyan)}
+.tag.r{border-color:#7a2c22;color:#ff9a8c}
+.unitStats{display:flex;gap:.7em;font-size:.75em;color:var(--dim);flex-wrap:wrap;margin-top:.2em}
+.unitStats b{color:var(--ink)}
+.capBarWrap{display:flex;align-items:center;gap:.6em;font-size:.9em}
+.capBarWrap .bar{flex:1;height:8px}
+.capBarWrap .bar i{background:linear-gradient(90deg,#1d6b34,var(--phos))}
+.qRow img{width:2.2em;height:2.2em}
+.qRow .qn{flex:1;font-size:.9em}
+.qRow .bar{width:6em;height:6px}
+.qRow .bar i{background:var(--amber)}
+.qRow .qt{font-size:.8em;color:var(--amber2);min-width:3em;text-align:right}
+.qX{background:none;border:1px solid #7a2c22;color:#ff9a8c;width:1.8em;height:1.8em;cursor:pointer;border-radius:3px}
+.achRow img{width:2.6em;height:2.6em}
+.achProg{height:6px;background:#060a05;border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:.3em}
+.achProg i{display:block;height:100%;background:linear-gradient(90deg,#1d5a6b,var(--cyan))}
+.achReward{color:var(--cyan);font-size:.8em}
+.campRow .stars3{display:flex;gap:.15em}
+.campRow .stars3 svg{width:1.2em;height:1.2em}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:.8em;background:#0c130a;border:1px solid var(--line);padding:.6em .8em;border-radius:4px}
+.setRow label{color:var(--phosdim);letter-spacing:.1em}
+.note{font-size:.8em;color:var(--dim);text-align:center}
+#resultWrap{position:fixed;inset:0;z-index:400;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:1em;backdrop-filter:blur(3px)}
+#resultPanel{width:min(30em,94vw);background:linear-gradient(180deg,#151f12,#0b110a);border:2px solid var(--line2);border-radius:5px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.95),0 0 40px rgba(73,255,122,.2);animation:tin .3s ease-out}
+#resTitle{text-align:center;font-size:1.9em;font-weight:700;letter-spacing:.3em;padding:.55em 0 .2em;text-shadow:0 0 18px currentColor}
+#resTitle.win{color:var(--amber2)}
+#resTitle.lose{color:var(--red)}
+#resStars{display:flex;justify-content:center;gap:.6em;padding:.3em 0 .6em}
+#resStars svg{width:3em;height:3em;opacity:.9}
+#resStars .starLit{animation:starPop .5s backwards}
+#resStars span:nth-child(2) svg{animation-delay:.25s}
+#resStars span:nth-child(3) svg{animation-delay:.5s}
+@keyframes starPop{0%{transform:scale(0) rotate(-120deg);opacity:0}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+#resRows{padding:.4em 1.4em 1em;display:flex;flex-direction:column;gap:.35em}
+.resRow{display:flex;justify-content:space-between;border-bottom:1px dashed #1c2a1a;padding:.3em 0;font-size:1em}
+.resRow span{color:var(--dim)}
+.resRow b{color:var(--ink)}
+.resRow b.gold{color:var(--amber2)}
+.resRow b.sl{color:var(--rad)}
+.resRow b.cy{color:var(--cyan)}
+#resHomeWrap{padding:0 1.4em 1.4em;display:flex}
+#resHome{flex:1;font-size:1.1em}
+#startOverlay{position:fixed;inset:0;z-index:500;background:radial-gradient(ellipse at 50% 35%,#101c0d 0%,#070c06 65%,#040703 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1em;padding:1.5em;text-align:center}
+#emblem{width:min(10em,30vw);height:min(10em,30vw);filter:drop-shadow(0 0 24px rgba(73,255,122,.45));animation:embPulse 3s infinite alternate}
+@keyframes embPulse{from{filter:drop-shadow(0 0 14px rgba(73,255,122,.3))}to{filter:drop-shadow(0 0 34px rgba(73,255,122,.65))}}
+#startTitle{font-size:clamp(1.7em,6vw,3.4em);letter-spacing:.28em;color:var(--amber2);text-shadow:0 0 24px rgba(255,176,0,.6),0 0 60px rgba(255,176,0,.25);font-weight:700}
+#startSub{color:var(--phos);letter-spacing:.2em;text-shadow:0 0 10px rgba(73,255,122,.5);font-size:clamp(.85em,2vw,1.1em)}
+#playBtn{font-size:1.3em;padding:.8em 2.2em;animation:raidGlow 1.6s infinite alternate}
+#startCtrl{color:var(--dim);font-size:.85em;max-width:34em;line-height:1.5}
+#startLangWrap{display:flex;align-items:center;gap:.6em;color:var(--phosdim);font-size:.9em}
+.startHz{width:min(30em,80vw)}
+@media(max-width:760px){
+#topbar{gap:.4em;padding:.35em .45em}
+.res{min-width:6em;padding:.2em .4em}
+.resVal{font-size:.9em}
+#bunkerBadge{padding:.25em .5em;font-size:.85em}
+#topBtns{gap:.3em}
+.tbtn{width:2.2em;height:2.2em}
+#modeBanner,#battleHud{top:6.6em;font-size:.85em}
+#toasts{top:10.5em}
+#baseBtns .btn{padding:.55em .7em;font-size:.9em}
+#raidBtn{font-size:1em}
+#buildCard{left:.5em;right:.5em;width:auto;bottom:5em}
+#zoomCtl{right:.4em;top:auto;bottom:9em;transform:none}
+#armyChips{max-width:38vw}
+.ubtn{width:3.9em}
+#modalBody{padding:.7em}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<header id="topbar">
+<div class="res" id="resCaps"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffb000" stroke="#8a5c10" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8a5c10" stroke-width="1.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#8a5c10" stroke-width="1.6"/></svg><div class="resCol"><span class="resVal" id="capsVal">0</span><div class="bar"><i id="capsBar"></i></div></div></div>
+<div class="res" id="resSludge"><svg viewBox="0 0 24 24"><path d="M12 2C12 2 5 11 5 15.5A7 7 0 0 0 19 15.5C19 11 12 2 12 2Z" fill="#8dff3f" stroke="#2c6b12" stroke-width="1.6"/><circle cx="9.5" cy="15" r="1.6" fill="#d8ffb0"/><circle cx="14" cy="17" r="1.1" fill="#d8ffb0"/></svg><div class="resCol"><span class="resVal" id="sludgeVal">0</span><div class="bar"><i id="sludgeBar"></i></div></div></div>
+<div class="res" id="resTech"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="#0d2b36" stroke="#41d9ff" stroke-width="1.6"/><rect x="9" y="9" width="6" height="6" fill="#41d9ff"/><path d="M8 2v3M12 2v3M16 2v3M8 19v3M12 19v3M16 19v3M2 8h3M2 12h3M2 16h3M19 8h3M19 12h3M19 16h3" stroke="#41d9ff" stroke-width="1.4"/></svg><div class="resCol"><span class="resVal" id="techVal">0</span></div></div>
+<div id="bunkerBadge"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10h-6v-6h-4v6Z" fill="none" stroke="#ffb000" stroke-width="1.8"/></svg><span id="bunkerLvlVal">1</span></div>
+<div id="topBtns">
+<button class="tbtn" id="achBtn" title=""><svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9L12 15.4 6.7 18.3l1.2-5.9L3.4 8.3l6-.7Z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+<select id="langSel" title=""><option value="en">English</option><option value="zh">简体中文</option><option value="es">Español</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="ja">日本語</option></select>
+<button class="tbtn" id="muteBtn"></button>
+<button class="tbtn" id="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="1.7"/></svg></button>
+</div>
+</header>
+<div id="modeBanner" class="hidden"><span id="bannerTitle"></span><span id="bannerLoot"></span></div>
+<div id="battleHud" class="hidden"><span id="bTimer">3:00</span><div class="pctWrap"><label><span data-i18n="destroy"></span> <b id="bPct">0%</b></label><div id="bPctBarWrap"><div id="bPctBar"></div></div></div><div id="bStars"></div><div id="bGained"><span>🜚 <b id="gC">0</b></span><span>☢ <b id="gS">0</b></span></div></div>
+<div id="toasts"></div>
+<div id="buildCard" class="hidden">
+<div class="hz"></div>
+<div id="cardHead"><img id="cardIcon" alt=""><div style="flex:1"><div id="cardTitle"></div><div id="cardLvl"></div></div><button id="cardX">✕</button></div>
+<div id="cardBody"><div id="cardHpWrap"><span data-i18n="hp"></span><div id="cardHpBarWrap"><div id="cardHpBar"></div></div><b id="cardHpVal"></b></div><div id="cardStats"></div><div id="cardProgWrap" class="hidden"><div id="cardProg"><i></i></div><div id="cardTimer"></div></div></div>
+<div id="cardBtns"></div>
+</div>
+<footer id="baseBar"><div id="armyChips"></div><div id="baseBtns"><button class="btn" id="buildBtn" data-i18n="build"></button><button class="btn" id="trainBtn" data-i18n="train"></button><button class="btn amber" id="raidBtn" data-i18n="raid"></button></div></footer>
+<footer id="raidBar" class="hidden"><div id="unitBtns"></div><button class="btn red" id="endBtn"></button></footer>
+<div id="placeBar" class="hidden"><span id="placeTitle"></span><span id="placeHintEl"></span><button class="btn red sm" id="placeCancel" data-i18n="cancel"></button></div>
+<div id="zoomCtl"><button class="tbtn" id="zin">+</button><button class="tbtn" id="zout">−</button><button class="tbtn" id="zhome">⌂</button></div>
+<div id="modalWrap" class="hidden"><div id="modal"><div class="hz"></div><div id="modalHead"><span id="modalTitle"></span><button id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
+<div id="resultWrap" class="hidden"><div id="resultPanel"><div class="hz"></div><div id="resTitle"></div><div id="resStars"></div><div id="resRows"></div><div id="resHomeWrap"><button class="btn amber" id="resHome" data-i18n="home"></button></div></div></div>
+<div id="startOverlay">
+<canvas id="emblem" width="200" height="200"></canvas>
+<div id="startTitle" data-i18n="title"></div>
+<div class="hz startHz"></div>
+<div id="startSub" data-i18n="sub"></div>
+<div id="startLangWrap"><span data-i18n="language"></span><select id="startLang"><option value="en">English</option><option value="zh">简体中文</option><option value="es">Español</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="ja">日本語</option></select></div>
+<button class="btn amber" id="playBtn" data-i18n="play"></button>
+<div id="startCtrl" data-i18n="ctrl"></div>
+</div>
+<div id="crt"></div>
+<script>
+"use strict";
+const TAU=Math.PI*2,GRID=30,TW=64,TH=32,HW=32,HH=16;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const irnd=(a,b)=>Math.floor(rnd(a,b+1)),dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+function mulberry(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mixc(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round(lerp(pa>>16,pb>>16,t)),g=Math.round(lerp(pa>>8&255,pb>>8&255,t)),bl=Math.round(lerp(pa&255,pb&255,t));return"#"+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1);}
+function shade(c,f){return f<0?mixc(c,"#000000",-f):mixc(c,"#ffffff",f);}
+const I18N={
+en:{title:"WASTELAND CLANS",sub:"Rebuild. Train. Raid the Glow.",play:"ENTER THE WASTELAND",ctrl:"Drag / WASD to pan • Wheel to zoom • Tap to select, build & deploy",caps:"Bottle Caps",sludge:"Rad Sludge",tech:"Pre-War Tech",build:"BUILD",train:"TRAIN",raid:"RAID",ach:"AWARDS",settings:"SYSTEM",sound:"SOUND",language:"LANGUAGE",reset:"Reset Base",resetQ:"Wipe your base and start over?",yes:"YES",no:"NO",close:"CLOSE",cancel:"CANCEL",ok:"OK",upgrade:"UPGRADE",move:"MOVE",finish:"FINISH NOW",collect:"COLLECT",info:"INFO",lvl:"Level",max:"MAX",hp:"HP",dps:"DPS",dmg:"Damage",range:"Range",speed:"Speed",house:"Housing",cost:"Cost",time:"Time",capa:"Capacity",prod:"Output",store:"Stores",unlock:"Unlocks at Bunker",locked:"LOCKED",needB:"Requires Bunker level {n}",noRes:"Not enough {r}",full:"Storage full!",queue:"Training Queue",qEmpty:"Queue is empty",campCap:"Camp capacity",army:"Army",tabRes:"RESOURCES",tabArmy:"ARMY",tabDef:"DEFENSES",owned:"Owned",placeHint:"Tap a green tile to place",wallHint:"Drag to paint walls",moveHint:"Tap a new spot • Cancel to abort",badSpot:"Blocked!",welcome:"Welcome, Overseer. The wasteland awaits.",hintCollect:"Tap your Cap Press to collect Bottle Caps",hintBuild:"Open BUILD to expand your settlement",hintTrain:"TRAIN raiders, then hit RAID",hintRaid:"Deploy troops on the glowing edge tiles",offline:"Your crews kept working while you were away",saved:"Progress saved",resetDone:"Base wiped. Good luck, Overseer.",built:"Construction started",buildDone:"Construction complete",upDone:"Upgrade complete",unlocked:"Unlocked: {b}",trainDone:"{u} ready",noSpace:"Army camps are full",collected:"+{n} {r}",fullStore:"Storages full — build more capacity",raidTitle:"RAID OPERATIONS",scout:"SCOUT RANDOM WASTELAND",campaign:"CAMPAIGN OUTPOSTS",out1:"Rusted Checkpoint",out2:"Glowing Gulch",out3:"Crater Fort",out4:"Steel Cathedral",out5:"The Glow Sea",loot:"Loot available",deployHint:"Tap the marked perimeter to deploy • hold to stream",endB:"END BATTLE",destroy:"Destruction",victory:"VICTORY",defeat:"DEFEAT",gained:"Loot secured",lost:"Troops lost",returned:"Survivors returned",reward:"Tech reward",home:"RETURN HOME",star1:"50% destruction",star2:"Bunker destroyed",star3:"Total annihilation",firstWin:"First victory bonus",achT:"WASTELAND COMMENDATIONS",a1:"First Foundations",a1d:"Place 5 buildings",a2:"Cap Prospector",a2d:"Collect 2,000 Bottle Caps",a3:"Raider Warlord",a3d:"Win 3 raids",a4:"Demolitionist",a4d:"Destroy 100 enemy structures",a5:"The Overseer",a5d:"Reach Bunker level 3",a6:"Star Collector",a6d:"Earn 15 raid stars",a7:"Legend of the Glow",a7d:"Conquer all 5 outposts",claim:"CLAIM",claimed:"CLAIMED",prog:"Progress",bBunker:"Overseer's Bunker",bBunkerD:"Heart of your settlement. Unlocks buildings and levels.",bCap:"Cap Press",bCapD:"Stamps Bottle Caps from scrap. Tap to collect.",bSludge:"Sludge Extractor",bSludgeD:"Pumps irradiated sludge. Tap to collect.",bTre:"Vault Treasury",bTreD:"Armored storage for Bottle Caps.",bTank:"Containment Tank",bTankD:"Shielded tank for Rad Sludge.",bBar:"Training Yard",bBarD:"Trains wasteland troops. Upgrades unlock units.",bCamp:"Army Camp",bCampD:"Houses your trained army.",bWall:"Scrap Wall",bWallD:"Welded barrier. Blocks ground troops.",bTur:"Auto-Turret",bTurD:"Rapid ballistic fire. Hits air and ground.",bLas:"Laser Tower",bLasD:"Searing continuous energy beam.",bMor:"Fat Man Mortar",bMorD:"Mini-nuke splash shells. Blind up close, cannot hit air.",bTes:"Tesla Coil",bTesD:"Hidden trap. Pops up and chains lightning.",uRai:"Wasteland Raider",uRaiD:"Fast pipe-rifle scavenger. Targets anything.",uTro:"Vault Trooper",uTroD:"Assault rifle veteran in vault armor.",uBru:"Super Mutant Brute",uBruD:"Huge tank. Smashes defenses first.",uSap:"Protectron Sapper",uSapD:"Beelines to walls and self-destructs.",uPal:"Brotherhood Paladin",uPalD:"Power armor, plasma rifle, heavy plating.",uDro:"Vertibird Drone",uDroD:"Flies over walls. Hunts defenses.",tAny:"Targets: nearest",tDef:"Targets: defenses",tWall:"Targets: walls",fly:"Flying",spl:"Splash",blind:"Blind spot",chain:"Chains ×{n}",armorP:"Armor {n}%",boom:"Self-destruct",wallX:"×{n} vs walls",found:"Enemy settlement located",bStart:"Battle started — good hunting",starGot:"Star earned!",bunkerDown:"Enemy bunker destroyed!",wiped:"TOTAL ANNIHILATION",techGot:"+{n} Pre-War Tech",needTroops:"Train troops before raiding",maxCount:"Maximum count reached",construct:"Under construction",upg:"Upgrading",sec:"s",min:"m",perMin:"/min",finishFor:"Finish: {n} tech",targets:"Target",blindR:"Min range",back:"RETREAT",troops:"Troops",stars:"Stars",best:"Best",seqLock:"Win the previous outpost first",on:"ON",off:"OFF",saveNow:"SAVE NOW",autoNote:"Progress auto-saves every few seconds",enemy:"Enemy",yourBase:"YOUR SETTLEMENT",next:"Next level"},
+zh:{title:"废土部落",sub:"重建·训练·突袭辐射之地",play:"进入废土",ctrl:"拖动/WASD平移 • 滚轮缩放 • 点击选择、建造与部署",caps:"瓶盖",sludge:"辐射污泥",tech:"战前科技",build:"建造",train:"训练",raid:"突袭",ach:"成就",settings:"系统",sound:"声音",language:"语言",reset:"重置基地",resetQ:"确定要抹掉基地重新开始吗？",yes:"是",no:"否",close:"关闭",cancel:"取消",ok:"好",upgrade:"升级",move:"移动",finish:"立即完成",collect:"收集",info:"信息",lvl:"等级",max:"已满级",hp:"生命",dps:"每秒伤害",dmg:"伤害",range:"射程",speed:"速度",house:"人口",cost:"费用",time:"时间",capa:"容量",prod:"产出",store:"储存",unlock:"需要地堡等级解锁",locked:"未解锁",needB:"需要地堡等级{n}",noRes:"{r}不足",full:"仓库已满！",queue:"训练队列",qEmpty:"队列为空",campCap:"营地容量",army:"军队",tabRes:"资源",tabArmy:"军队",tabDef:"防御",owned:"已建",placeHint:"点击绿色地块放置",wallHint:"拖动以绘制城墙",moveHint:"点击新位置 • 取消以中止",badSpot:"位置被占用！",welcome:"欢迎，监督者。废土在等待。",hintCollect:"点击瓶盖冲压机收集瓶盖",hintBuild:"打开建造来扩张聚居地",hintTrain:"训练掠夺者，然后点击突袭",hintRaid:"在发光的边缘地块部署部队",offline:"你离开时工人们仍在工作",saved:"进度已保存",resetDone:"基地已重置。祝你好运。",built:"开始建造",buildDone:"建造完成",upDone:"升级完成",unlocked:"已解锁：{b}",trainDone:"{u}训练完成",noSpace:"营地已满",collected:"+{n} {r}",fullStore:"仓库已满——建造更多仓库",raidTitle:"突袭行动",scout:"侦察随机废土",campaign:"战役前哨",out1:"锈迹检查站",out2:"荧光峡谷",out3:"弹坑堡垒",out4:"钢铁大教堂",out5:"发光之海",loot:"可掠夺资源",deployHint:"点击标记的边缘部署 • 按住连续部署",endB:"结束战斗",destroy:"摧毁率",victory:"胜利",defeat:"失败",gained:"获得战利品",lost:"损失部队",returned:"生还归队",reward:"科技奖励",home:"返回基地",star1:"摧毁50%",star2:"摧毁地堡",star3:"全部摧毁",firstWin:"首胜奖励",achT:"废土嘉奖",a1:"奠基者",a1d:"放置5座建筑",a2:"瓶盖勘探者",a2d:"收集2000瓶盖",a3:"突袭军阀",a3d:"赢得3次突袭",a4:"爆破专家",a4d:"摧毁100座敌方建筑",a5:"监督者",a5d:"地堡达到3级",a6:"摘星者",a6d:"获得15颗突袭星",a7:"荧光传奇",a7d:"征服全部5个前哨",claim:"领取",claimed:"已领取",prog:"进度",bBunker:"监督者地堡",bBunkerD:"聚居地核心。解锁建筑与等级。",bCap:"瓶盖冲压机",bCapD:"用废料冲压瓶盖。点击收集。",bSludge:"污泥抽取机",bSludgeD:"抽取辐射污泥。点击收集。",bTre:"避难所金库",bTreD:"存放瓶盖的装甲仓库。",bTank:"密封储罐",bTankD:"存放辐射污泥的屏蔽罐。",bBar:"训练场",bBarD:"训练废土部队。升级解锁兵种。",bCamp:"军营",bCampD:"容纳训练好的军队。",bWall:"废料墙",bWallD:"焊接屏障。阻挡地面部队。",bTur:"自动炮塔",bTurD:"高速实弹射击。可打空中与地面。",bLas:"激光塔",bLasD:"灼热的持续能量光束。",bMor:"胖子迫击炮",bMorD:"迷你核弹溅射。近处盲区，不能打空中。",bTes:"特斯拉线圈",bTesD:"隐藏陷阱。弹出并连锁闪电。",uRai:"废土掠夺者",uRaiD:"快速的土枪拾荒者。攻击任何目标。",uTro:"避难所士兵",uTroD:"身穿避难所护甲的步枪老兵。",uBru:"超级变种人",uBruD:"巨型肉盾。优先砸防御建筑。",uSap:"保护者工兵",uSapD:"直扑城墙并自爆。",uPal:"兄弟会圣骑士",uPalD:"动力装甲+等离子步枪+重甲。",uDro:"飞鸟无人机",uDroD:"飞越城墙。猎杀防御建筑。",tAny:"目标：最近",tDef:"目标：防御",tWall:"目标：城墙",fly:"飞行",spl:"溅射",blind:"盲区",chain:"连锁×{n}",armorP:"护甲{n}%",boom:"自爆",wallX:"对墙×{n}",found:"发现敌方聚居地",bStart:"战斗开始——祝狩猎顺利",starGot:"获得一星！",bunkerDown:"敌方地堡被摧毁！",wiped:"彻底歼灭",techGot:"+{n}战前科技",needTroops:"突袭前请先训练部队",maxCount:"已达数量上限",construct:"建造中",upg:"升级中",sec:"秒",min:"分",perMin:"/分",finishFor:"{n}科技完成",targets:"目标",blindR:"最小射程",back:"撤退",troops:"部队",stars:"星星",best:"最佳",seqLock:"先征服上一个前哨",on:"开",off:"关",saveNow:"立即保存",autoNote:"进度每隔几秒自动保存",enemy:"敌方",yourBase:"你的聚居地",next:"下一级"},
+es:{title:"CLANES DEL YERMO",sub:"Reconstruye. Entrena. Saquea el Brillo.",play:"ENTRAR AL YERMO",ctrl:"Arrastra / WASD para mover • Rueda para zoom • Toca para seleccionar y desplegar",caps:"Chapas",sludge:"Lodo Radiactivo",tech:"Tecnología Prewar",build:"CONSTRUIR",train:"ENTRENAR",raid:"SAQUEO",ach:"LOGROS",settings:"SISTEMA",sound:"SONIDO",language:"IDIOMA",reset:"Reiniciar base",resetQ:"¿Borrar tu base y empezar de nuevo?",yes:"SÍ",no:"NO",close:"CERRAR",cancel:"CANCELAR",ok:"OK",upgrade:"MEJORAR",move:"MOVER",finish:"TERMINAR YA",collect:"RECOGER",info:"INFO",lvl:"Nivel",max:"MÁX",hp:"PV",dps:"DPS",dmg:"Daño",range:"Alcance",speed:"Velocidad",house:"Espacio",cost:"Coste",time:"Tiempo",capa:"Capacidad",prod:"Producción",store:"Almacena",unlock:"Se desbloquea con Búnker",locked:"BLOQUEADO",needB:"Requiere Búnker nivel {n}",noRes:"Falta {r}",full:"¡Almacén lleno!",queue:"Cola de entrenamiento",qEmpty:"Cola vacía",campCap:"Capacidad de campamentos",army:"Ejército",tabRes:"RECURSOS",tabArmy:"EJÉRCITO",tabDef:"DEFENSAS",owned:"Construidos",placeHint:"Toca una casilla verde para colocar",wallHint:"Arrastra para pintar muros",moveHint:"Toca un nuevo lugar • Cancelar para abortar",badSpot:"¡Bloqueado!",welcome:"Bienvenido, Supervisor. El yermo espera.",hintCollect:"Toca tu Prensa de Chapas para recoger",hintBuild:"Abre CONSTRUIR para expandir el asentamiento",hintTrain:"ENTRENA saqueadores y pulsa SAQUEO",hintRaid:"Despliega tropas en las casillas brillantes del borde",offline:"Tus crews siguieron trabajando mientras no estabas",saved:"Progreso guardado",resetDone:"Base borrada. Suerte, Supervisor.",built:"Construcción iniciada",buildDone:"Construcción completa",upDone:"Mejora completa",unlocked:"Desbloqueado: {b}",trainDone:"{u} listo",noSpace:"Campamentos llenos",collected:"+{n} {r}",fullStore:"Almacenes llenos — construye más",raidTitle:"OPERACIONES DE SAQUEO",scout:"EXPLORAR YERMO ALEATORIO",campaign:"PUESTOS DE CAMPAÑA",out1:"Puesto Oxidado",out2:"Barranco Brillante",out3:"Fuerte del Cráter",out4:"Catedral de Acero",out5:"El Mar del Brillo",loot:"Botín disponible",deployHint:"Toca el perímetro marcado para desplegar • mantén para flujo",endB:"TERMINAR BATALLA",destroy:"Destrucción",victory:"VICTORIA",defeat:"DERROTA",gained:"Botín asegurado",lost:"Tropas perdidas",returned:"Supervivientes regresan",reward:"Recompensa tech",home:"VOLVER A CASA",star1:"50% destrucción",star2:"Búnker destruido",star3:"Aniquilación total",firstWin:"Bono primera victoria",achT:"CONDECORACIONES DEL YERMO",a1:"Primeros Cimientos",a1d:"Coloca 5 edificios",a2:"Prospector de Chapas",a2d:"Recoge 2.000 chapas",a3:"Señor Saqueador",a3d:"Gana 3 saqueos",a4:"Demoledor",a4d:"Destruye 100 estructuras enemigas",a5:"El Supervisor",a5d:"Búnker nivel 3",a6:"Coleccionista de Estrellas",a6d:"Gana 15 estrellas",a7:"Leyenda del Brillo",a7d:"Conquista los 5 puestos",claim:"RECLAMAR",claimed:"RECLAMADO",prog:"Progreso",bBunker:"Búnker del Supervisor",bBunkerD:"Corazón del asentamiento. Desbloquea edificios y niveles.",bCap:"Prensa de Chapas",bCapD:"Estampa chapas de chatarra. Toca para recoger.",bSludge:"Extractor de Lodo",bSludgeD:"Bombea lodo irradiado. Toca para recoger.",bTre:"Tesorería del Refugio",bTreD:"Almacén blindado de chapas.",bTank:"Tanque de Contención",bTankD:"Tanque blindado de lodo.",bBar:"Campo de Entrenamiento",bBarD:"Entrena tropas. Mejoras desbloquean unidades.",bCamp:"Campamento Militar",bCampD:"Aloja tu ejército entrenado.",bWall:"Muro de Chatarra",bWallD:"Barrera soldada. Bloquea tropas terrestres.",bTur:"Torreta Automática",bTurD:"Fuego balístico rápido. Aire y suelo.",bLas:"Torre Láser",bLasD:"Rayo de energía continuo y abrasador.",bMor:"Mortero Fat Man",bMorD:"Mini-nukes de área. Ciego de cerca, no alcanza aire.",bTes:"Bobina Tesla",bTesD:"Trampa oculta. Emerge y encadena rayos.",uRai:"Saqueador del Yermo",uRaiD:"Carroñero rápido con rifle casero. Ataca todo.",uTro:"Soldado del Refugio",uTroD:"Veterano con rifle de asalto y armadura.",uBru:"Bruto Supermutante",uBruD:"Tanque enorme. Destroza defensas primero.",uSap:"Zapador Protectron",uSapD:"Va directo a muros y se autodestruye.",uPal:"Paladín de la Hermandad",uPalD:"Servoarmadura, plasma, blindaje pesado.",uDro:"Dron Vertibird",uDroD:"Vuela sobre muros. Caza defensas.",tAny:"Objetivo: más cercano",tDef:"Objetivo: defensas",tWall:"Objetivo: muros",fly:"Volador",spl:"Área",blind:"Zona ciega",chain:"Cadena ×{n}",armorP:"Armadura {n}%",boom:"Autodestrucción",wallX:"×{n} vs muros",found:"Asentamiento enemigo localizado",bStart:"Batalla iniciada — buena caza",starGot:"¡Estrella ganada!",bunkerDown:"¡Búnker enemigo destruido!",wiped:"ANIQUILACIÓN TOTAL",techGot:"+{n} Tecnología",needTroops:"Entrena tropas antes de saquear",maxCount:"Máximo alcanzado",construct:"En construcción",upg:"Mejorando",sec:"s",min:"m",perMin:"/min",finishFor:"Terminar: {n} tech",targets:"Objetivo",blindR:"Alcance mín",back:"RETIRADA",troops:"Tropas",stars:"Estrellas",best:"Mejor",seqLock:"Vence el puesto anterior primero",on:"SÍ",off:"NO",saveNow:"GUARDAR YA",autoNote:"Guardado automático cada pocos segundos",enemy:"Enemigo",yourBase:"TU ASENTAMIENTO",next:"Siguiente nivel"},
+ru:{title:"ПУСТОШНЫЕ КЛАНЫ",sub:"Строй. Обучай. Грабь Свечение.",play:"ВОЙТИ В ПУСТОШЬ",ctrl:"Перетаскивание/WASD — камера • Колесо — зум • Клик — выбор, стройка и высадка",caps:"Крышки",sludge:"Рад-шлам",tech:"Довен. тех",build:"СТРОЙКА",train:"ОБУЧЕНИЕ",raid:"РЕЙД",ach:"НАГРАДЫ",settings:"СИСТЕМА",sound:"ЗВУК",language:"ЯЗЫК",reset:"Сбросить базу",resetQ:"Стереть базу и начать заново?",yes:"ДА",no:"НЕТ",close:"ЗАКРЫТЬ",cancel:"ОТМЕНА",ok:"ОК",upgrade:"УЛУЧШИТЬ",move:"ПЕРЕМЕСТИТЬ",finish:"ЗАВЕРШИТЬ",collect:"СОБРАТЬ",info:"ИНФО",lvl:"Уровень",max:"МАКС",hp:"ОЗ",dps:"УВС",dmg:"Урон",range:"Дальность",speed:"Скорость",house:"Место",cost:"Цена",time:"Время",capa:"Вместимость",prod:"Выработка",store:"Хранит",unlock:"Откроется при Бункере",locked:"ЗАКРЫТО",needB:"Нужен Бункер уровня {n}",noRes:"Не хватает: {r}",full:"Хранилища полны!",queue:"Очередь обучения",qEmpty:"Очередь пуста",campCap:"Вместимость лагерей",army:"Армия",tabRes:"РЕСУРСЫ",tabArmy:"АРМИЯ",tabDef:"ОБОРОНА",owned:"Построено",placeHint:"Кликните по зелёной клетке",wallHint:"Тяните, чтобы рисовать стены",moveHint:"Кликните новое место • Отмена — выход",badSpot:"Занято!",welcome:"Добро пожаловать, Смотритель. Пустошь ждёт.",hintCollect:"Кликните по Прессу крышек, чтобы собрать",hintBuild:"Откройте СТРОЙКУ и расширяйте поселение",hintTrain:"Обучите рейдеров и жмите РЕЙД",hintRaid:"Высаживайте войска на светящихся клетках края",offline:"Пока вас не было, рабочие трудились",saved:"Прогресс сохранён",resetDone:"База сброшена. Удачи, Смотритель.",built:"Стройка началась",buildDone:"Стройка завершена",upDone:"Улучшение завершено",unlocked:"Открыто: {b}",trainDone:"{u} готов",noSpace:"Лагеря переполнены",collected:"+{n} {r}",fullStore:"Хранилища полны — стройте новые",raidTitle:"РЕЙДОВЫЕ ОПЕРАЦИИ",scout:"РАЗВЕДАТЬ СЛУЧАЙНУЮ ПУСТОШЬ",campaign:"КАМПАНИЯ: АВАНПОСТЫ",out1:"Ржавый КПП",out2:"Светящийся овраг",out3:"Кратерный форт",out4:"Стальной собор",out5:"Море Свечения",loot:"Доступная добыча",deployHint:"Клик по краю — высадка • удерживайте для потока",endB:"ЗАВЕРШИТЬ БОЙ",destroy:"Разрушение",victory:"ПОБЕДА",defeat:"ПОРАЖЕНИЕ",gained:"Добыча",lost:"Потери войск",returned:"Выжившие вернулись",reward:"Награда: тех",home:"ДОМОЙ",star1:"50% разрушений",star2:"Бункер уничтожен",star3:"Полное уничтожение",firstWin:"Бонус первой победы",achT:"НАГРАДЫ ПУСТОШИ",a1:"Первые фундаменты",a1d:"Поставьте 5 зданий",a2:"Старатель крышек",a2d:"Соберите 2000 крышек",a3:"Рейдер-вождь",a3d:"Выиграйте 3 рейда",a4:"Подрывник",a4d:"Уничтожьте 100 вражеских строений",a5:"Смотритель",a5d:"Бункер 3 уровня",a6:"Коллекционер звёзд",a6d:"Заработайте 15 звёзд",a7:"Легенда Свечения",a7d:"Покорите все 5 аванпостов",claim:"ЗАБРАТЬ",claimed:"ПОЛУЧЕНО",prog:"Прогресс",bBunker:"Бункер Смотрителя",bBunkerD:"Сердце поселения. Открывает здания и уровни.",bCap:"Пресс крышек",bCapD:"Штампует крышки из лома. Клик — собрать.",bSludge:"Шламовый экстрактор",bSludgeD:"Качает радиоактивный шлам. Клик — собрать.",bTre:"Хранилище Убежища",bTreD:"Бронированный склад крышек.",bTank:"Герметичный резервуар",bTankD:"Экранированный бак для шлама.",bBar:"Учебный двор",bBarD:"Обучает войска. Улучшения открывают юнитов.",bCamp:"Армейский лагерь",bCampD:"Размещает обученную армию.",bWall:"Стена из лома",bWallD:"Сварной барьер. Блокирует наземных.",bTur:"Автотурель",bTurD:"Скорострельная баллистика. Бьёт по земле и воздуху.",bLas:"Лазерная башня",bLasD:"Жгучий непрерывный луч.",bMor:"Мортира «Толстяк»,",bMorD:"Мини-ядерные снаряды. Мёртвая зона вблизи, не бьёт по воздуху.",bTes:"Катушка Теслы",bTesD:"Скрытая ловушка. Встаёт и бьёт цепной молнией.",uRai:"Рейдер пустоши",uRaiD:"Быстрый стрелок с самопалом. Цель — ближайшее.",uTro:"Солдат Убежища",uTroD:"Ветеран с винтовкой в броне Убежища.",uBru:"Супермутант-громила",uBruD:"Огромный танк. Сначала крушит оборону.",uSap:"Протектрон-сапёр",uSapD:"Идёт к стенам и взрывается.",uPal:"Паладин Братства",uPalD:"Силовая броня, плазма, тяжёлая защита.",uDro:"Дрон «Вёртибёрд»",uDroD:"Летает над стенами. Охотится на оборону.",tAny:"Цель: ближайшее",tDef:"Цель: оборона",tWall:"Цель: стены",fly:"Летающий",spl:"Сплэш",blind:"Мёртвая зона",chain:"Цепь ×{n}",armorP:"Броня {n}%",boom:"Самоподрыв",wallX:"×{n} по стенам",found:"Вражеское поселение найдено",bStart:"Бой начался — удачной охоты",starGot:"Звезда получена!",bunkerDown:"Вражеский бункер уничтожен!",wiped:"ПОЛНОЕ УНИЧТОЖЕНИЕ",techGot:"+{n} довен. тех",needTroops:"Сначала обучите войска",maxCount:"Достигнут лимит",construct:"Строится",upg:"Улучшается",sec:"с",min:"мин",perMin:"/мин",finishFor:"Завершить: {n} тех",targets:"Цель",blindR:"Мин. дальность",back:"ОТСТУПИТЬ",troops:"Войска",stars:"Звёзды",best:"Рекорд",seqLock:"Сначала победите на прошлом аванпосте",on:"ВКЛ",off:"ВЫКЛ",saveNow:"СОХРАНИТЬ",autoNote:"Автосохранение каждые несколько секунд",enemy:"Враг",yourBase:"ВАШЕ ПОСЕЛЕНИЕ",next:"След. уровень"},
+de:{title:"ÖDLAND-CLANS",sub:"Aufbauen. Ausbilden. Das Glühen plündern.",play:"INS ÖDLAND",ctrl:"Ziehen / WASD zum Schwenken • Rad zoomt • Tippen zum Wählen & Deployen",caps:"Kronkorken",sludge:"Rad-Schlamm",tech:"Vorkriegs-Tech",build:"BAUEN",train:"AUSBILDEN",raid:"RAID",ach:"ORDEN",settings:"SYSTEM",sound:"TON",language:"SPRACHE",reset:"Basis löschen",resetQ:"Basis wirklich löschen und neu starten?",yes:"JA",no:"NEIN",close:"SCHLIESSEN",cancel:"ABBRECHEN",ok:"OK",upgrade:"AUSBAUEN",move:"VERSCHIEBEN",finish:"SOFORT FERTIG",collect:"EINSAMMELN",info:"INFO",lvl:"Stufe",max:"MAX",hp:"LP",dps:"DPS",dmg:"Schaden",range:"Reichweite",speed:"Tempo",house:"Platz",cost:"Kosten",time:"Zeit",capa:"Kapazität",prod:"Ausstoß",store:"Lagert",unlock:"Ab Bunker-Stufe",locked:"GESPERRT",needB:"Bunker-Stufe {n} nötig",noRes:"Zu wenig {r}",full:"Lager voll!",queue:"Ausbildungsliste",qEmpty:"Liste leer",campCap:"Lagerkapazität",army:"Armee",tabRes:"RESSOURCEN",tabArmy:"ARMEE",tabDef:"VERTEIDIGUNG",owned:"Gebaut",placeHint:"Grünes Feld antippen zum Platzieren",wallHint:"Ziehen, um Mauern zu malen",moveHint:"Neuen Platz antippen • Abbrechen zum Stoppen",badSpot:"Blockiert!",welcome:"Willkommen, Aufseher. Das Ödland wartet.",hintCollect:"Tippe die Korken-Presse zum Einsammeln",hintBuild:"Öffne BAUEN und erweitere die Siedlung",hintTrain:"Bilde Raider aus, dann RAID",hintRaid:"Truppen auf leuchtenden Randfeldern einsetzen",offline:"Deine Crews arbeiteten weiter, während du weg warst",saved:"Fortschritt gespeichert",resetDone:"Basis gelöscht. Viel Glück, Aufseher.",built:"Bau begonnen",buildDone:"Bau abgeschlossen",upDone:"Ausbau abgeschlossen",unlocked:"Freigeschaltet: {b}",trainDone:"{u} bereit",noSpace:"Armeelager voll",collected:"+{n} {r}",fullStore:"Lager voll — baue mehr Kapazität",raidTitle:"RAID-OPERATIONEN",scout:"ZUFÄLLIGES ÖDLAND AUFKLÄREN",campaign:"KAMPAGNEN-POSTEN",out1:"Rostiger Checkpoint",out2:"Glühende Schlucht",out3:"Kraterfestung",out4:"Stahlkathedrale",out5:"Das Glühmeer",loot:"Beute verfügbar",deployHint:"Markierten Rand antippen • halten für Strom",endB:"KAMPF BEENDEN",destroy:"Zerstörung",victory:"SIEG",defeat:"NIEDERLAGE",gained:"Beute gesichert",lost:"Truppen verloren",returned:"Überlebende zurück",reward:"Tech-Belohnung",home:"ZUR BASIS",star1:"50% Zerstörung",star2:"Bunker zerstört",star3:"Totale Vernichtung",firstWin:"Erstsieg-Bonus",achT:"ÖDLAND-AUSZEICHNUNGEN",a1:"Erste Fundamente",a1d:"Platziere 5 Gebäude",a2:"Korken-Schürfer",a2d:"Sammle 2.000 Korken",a3:"Raider-Kriegsherr",a3d:"Gewinne 3 Raids",a4:"Abrissbirne",a4d:"Zerstöre 100 feindliche Bauten",a5:"Der Aufseher",a5d:"Bunker-Stufe 3",a6:"Sternesammler",a6d:"Verdiene 15 Raid-Sterne",a7:"Legende des Glühens",a7d:"Erobere alle 5 Posten",claim:"HOLEN",claimed:"ERHALTEN",prog:"Fortschritt",bBunker:"Bunker des Aufsehers",bBunkerD:"Herz der Siedlung. Schaltet Gebäude und Stufen frei.",bCap:"Korken-Presse",bCapD:"Presst Korken aus Schrott. Antippen zum Sammeln.",bSludge:"Schlamm-Extraktor",bSludgeD:"Pumpt verstrahlten Schlamm. Antippen zum Sammeln.",bTre:"Vault-Tresor",bTreD:"Panzertresor für Korken.",bTank:"Containment-Tank",bTankD:"Abgeschirmter Tank für Schlamm.",bBar:"Trainingshof",bBarD:"Bildet Truppen aus. Ausbau schaltet Einheiten frei.",bCamp:"Armeelager",bCampD:"Beherbergt deine Armee.",bWall:"Schrottmauer",bWallD:"Geschweißte Barriere. Blockt Bodentruppen.",bTur:"Auto-Turm",bTurD:"Schnelles ballistisches Feuer. Luft und Boden.",bLas:"Laserturm",bLasD:"Sengender Dauerstrahl.",bMor:"Fat-Man-Mörser",bMorD:"Mini-Nuke-Flächenschaden. Nah blind, trifft keine Luft.",bTes:"Tesla-Spule",bTesD:"Versteckte Falle. Poppt auf, Kettenblitze.",uRai:"Ödland-Raider",uRaiD:"Flinker Plünderer mit Rohrgewehr. Zielt auf alles.",uTro:"Vault-Soldat",uTroD:"Sturmgewehr-Veteran in Vault-Rüstung.",uBru:"Supermutanten-Brecher",uBruD:"Riesiger Tank. Zerschlägt zuerst Verteidigung.",uSap:"Protectron-Pionier",uSapD:"Steuert Mauern an und sprengt sich.",uPal:"Bruderschafts-Paladin",uPalD:"Power-Rüstung, Plasma, schwere Panzerung.",uDro:"Vertibird-Drohne",uDroD:"Fliegt über Mauern. Jagt Verteidigung.",tAny:"Ziel: nächstes",tDef:"Ziel: Verteidigung",tWall:"Ziel: Mauern",fly:"Fliegend",spl:"Fläche",blind:"Toter Winkel",chain:"Kette ×{n}",armorP:"Panzerung {n}%",boom:"Selbstzerstörung",wallX:"×{n} vs Mauern",found:"Feindliche Siedlung gefunden",bStart:"Kampf läuft — gute Jagd",starGot:"Stern verdient!",bunkerDown:"Feindbunker zerstört!",wiped:"TOTALE VERNICHTUNG",techGot:"+{n} Vorkriegs-Tech",needTroops:"Erst Truppen ausbilden",maxCount:"Maximum erreicht",construct:"Im Bau",upg:"Im Ausbau",sec:"s",min:"m",perMin:"/min",finishFor:"Fertig: {n} Tech",targets:"Ziel",blindR:"Min-Reichweite",back:"RÜCKZUG",troops:"Truppen",stars:"Sterne",best:"Beste",seqLock:"Erst den vorigen Posten besiegen",on:"AN",off:"AUS",saveNow:"JETZT SPEICHERN",autoNote:"Autospeichern alle paar Sekunden",enemy:"Feind",yourBase:"DEINE SIEDLUNG",next:"Nächste Stufe"},
+fr:{title:"CLANS DES TERRES",sub:"Rebâtir. Entraîner. Piller la Lueur.",play:"ENTRER DANS LES TERRES",ctrl:"Glisser / WASD pour déplacer • Molette pour zoomer • Toucher pour sélectionner et déployer",caps:"Capsules",sludge:"Boue Rad",tech:"Tech d'avant-guerre",build:"CONSTRUIRE",train:"ENTRAÎNER",raid:"RAID",ach:"MÉDAILLES",settings:"SYSTÈME",sound:"SON",language:"LANGUE",reset:"Réinitialiser",resetQ:"Effacer la base et recommencer ?",yes:"OUI",no:"NON",close:"FERMER",cancel:"ANNULER",ok:"OK",upgrade:"AMÉLIORER",move:"DÉPLACER",finish:"TERMINER",collect:"COLLECTER",info:"INFO",lvl:"Niveau",max:"MAX",hp:"PV",dps:"DPS",dmg:"Dégâts",range:"Portée",speed:"Vitesse",house:"Place",cost:"Coût",time:"Temps",capa:"Capacité",prod:"Production",store:"Stocke",unlock:"Débloqué au Bunker",locked:"VERROUILLÉ",needB:"Bunker niveau {n} requis",noRes:"Pas assez de {r}",full:"Stockage plein !",queue:"File d'entraînement",qEmpty:"File vide",campCap:"Capacité des camps",army:"Armée",tabRes:"RESSOURCES",tabArmy:"ARMÉE",tabDef:"DÉFENSES",owned:"Construits",placeHint:"Touchez une case verte pour placer",wallHint:"Glissez pour peindre des murs",moveHint:"Touchez un nouvel emplacement • Annuler pour stopper",badSpot:"Bloqué !",welcome:"Bienvenue, Superviseur. Les terres attendent.",hintCollect:"Touchez la Presse à Capsules pour collecter",hintBuild:"Ouvrez CONSTRUIRE pour agrandir la colonie",hintTrain:"ENTRAÎNEZ des pillards puis RAID",hintRaid:"Déployez sur les cases lumineuses du bord",offline:"Vos équipes ont travaillé pendant votre absence",saved:"Progression sauvegardée",resetDone:"Base effacée. Bonne chance, Superviseur.",built:"Construction lancée",buildDone:"Construction terminée",upDone:"Amélioration terminée",unlocked:"Débloqué : {b}",trainDone:"{u} prêt",noSpace:"Camps pleins",collected:"+{n} {r}",fullStore:"Stockages pleins — construisez plus",raidTitle:"OPÉRATIONS DE RAID",scout:"EXPLORER DES TERRES ALÉATOIRES",campaign:"AVANT-POSTES DE CAMPAGNE",out1:"Checkpoint Rouillé",out2:"Ravin Luisant",out3:"Fort du Cratère",out4:"Cathédrale d'Acier",out5:"La Mer de Lueur",loot:"Butin disponible",deployHint:"Touchez le périmètre marqué • maintenir pour un flux",endB:"FIN DU COMBAT",destroy:"Destruction",victory:"VICTOIRE",defeat:"DÉFAITE",gained:"Butin sécurisé",lost:"Troupes perdues",returned:"Survivants rentrés",reward:"Récompense tech",home:"RETOUR À LA BASE",star1:"50% destruction",star2:"Bunker détruit",star3:"Anéantissement total",firstWin:"Bonus première victoire",achT:"DÉCORATIONS DES TERRES",a1:"Premières Fondations",a1d:"Placez 5 bâtiments",a2:"Prospecteur de Capsules",a2d:"Collectez 2 000 capsules",a3:"Seigneur Pillard",a3d:"Gagnez 3 raids",a4:"Démolisseur",a4d:"Détruisez 100 structures ennemies",a5:"Le Superviseur",a5d:"Bunker niveau 3",a6:"Collectionneur d'Étoiles",a6d:"Gagnez 15 étoiles",a7:"Légende de la Lueur",a7d:"Conquérez les 5 avant-postes",claim:"RÉCLAMER",claimed:"REÇU",prog:"Progrès",bBunker:"Bunker du Superviseur",bBunkerD:"Cœur de la colonie. Débloque bâtiments et niveaux.",bCap:"Presse à Capsules",bCapD:"Estampe des capsules. Touchez pour collecter.",bSludge:"Extracteur de Boue",bSludgeD:"Pompe la boue irradiée. Touchez pour collecter.",bTre:"Trésorerie de l'Abri",bTreD:"Stockage blindé de capsules.",bTank:"Cuve de Confinement",bTankD:"Cuve blindée pour la boue.",bBar:"Cour d'Entraînement",bBarD:"Entraîne les troupes. Améliore pour débloquer.",bCamp:"Camp Militaire",bCampD:"Loge votre armée entraînée.",bWall:"Mur de Ferraille",bWallD:"Barrière soudée. Bloque les troupes au sol.",bTur:"Tourelle Auto",bTurD:"Tir balistique rapide. Air et sol.",bLas:"Tour Laser",bLasD:"Rayon d'énergie continu et brûlant.",bMor:"Mortier Fat Man",bMorD:"Mini-nukes de zone. Aveugle de près, pas d'air.",bTes:"Bobine Tesla",bTesD:"Piège caché. Surgit et enchaîne des éclairs.",uRai:"Pillard des Terres",uRaiD:"Charognard rapide au fusil bricolé. Cible tout.",uTro:"Soldat de l'Abri",uTroD:"Vétéran au fusil d'assaut en armure.",uBru:"Brute Super-Mutant",uBruD:"Tank énorme. Frappe les défenses d'abord.",uSap:"Sapeur Protectron",uSapD:"Fonce sur les murs et s'autodétruit.",uPal:"Paladin de la Confrérie",uPalD:"Armure assistée, plasma, blindage lourd.",uDro:"Drone Vertibird",uDroD:"Vole au-dessus des murs. Chasse les défenses.",tAny:"Cible : plus proche",tDef:"Cible : défenses",tWall:"Cible : murs",fly:"Volant",spl:"Zone",blind:"Angle mort",chain:"Chaîne ×{n}",armorP:"Armure {n}%",boom:"Autodestruction",wallX:"×{n} vs murs",found:"Colonie ennemie localisée",bStart:"Combat lancé — bonne chasse",starGot:"Étoile gagnée !",bunkerDown:"Bunker ennemi détruit !",wiped:"ANÉANTISSEMENT TOTAL",techGot:"+{n} Tech d'avant-guerre",needTroops:"Entraînez des troupes avant le raid",maxCount:"Maximum atteint",construct:"En construction",upg:"Amélioration",sec:"s",min:"m",perMin:"/min",finishFor:"Terminer : {n} tech",targets:"Cible",blindR:"Portée min",back:"RETRAITE",troops:"Troupes",stars:"Étoiles",best:"Record",seqLock:"Vainquez l'avant-poste précédent d'abord",on:"OUI",off:"NON",saveNow:"SAUVEGARDER",autoNote:"Sauvegarde auto toutes les quelques secondes",enemy:"Ennemi",yourBase:"VOTRE COLONIE",next:"Niveau suivant"},
+pt:{title:"CLÃS DA TERRA ARRASADA",sub:"Reconstrua. Treine. Saqueie o Brilho.",play:"ENTRAR NA TERRA ARRASADA",ctrl:"Arraste / WASD para mover • Roda para zoom • Toque para selecionar e posicionar",caps:"Tampinhas",sludge:"Lama Rad",tech:"Tecnologia Pré-Guerra",build:"CONSTRUIR",train:"TREINAR",raid:"SAQUE",ach:"MEDALHAS",settings:"SISTEMA",sound:"SOM",language:"IDIOMA",reset:"Reiniciar base",resetQ:"Apagar a base e recomeçar?",yes:"SIM",no:"NÃO",close:"FECHAR",cancel:"CANCELAR",ok:"OK",upgrade:"MELHORAR",move:"MOVER",finish:"TERMINAR JÁ",collect:"COLETAR",info:"INFO",lvl:"Nível",max:"MÁX",hp:"PV",dps:"DPS",dmg:"Dano",range:"Alcance",speed:"Velocidade",house:"Espaço",cost:"Custo",time:"Tempo",capa:"Capacidade",prod:"Produção",store:"Armazena",unlock:"Desbloqueia no Bunker",locked:"BLOQUEADO",needB:"Requer Bunker nível {n}",noRes:"Falta {r}",full:"Armazém cheio!",queue:"Fila de treino",qEmpty:"Fila vazia",campCap:"Capacidade dos campos",army:"Exército",tabRes:"RECURSOS",tabArmy:"EXÉRCITO",tabDef:"DEFESAS",owned:"Construídos",placeHint:"Toque num tile verde para posicionar",wallHint:"Arraste para pintar muros",moveHint:"Toque no novo local • Cancelar para parar",badSpot:"Bloqueado!",welcome:"Bem-vindo, Supervisor. A terra arrasada espera.",hintCollect:"Toque na Prensa de Tampinhas para coletar",hintBuild:"Abra CONSTRUIR para expandir o assentamento",hintTrain:"TREINE saqueadores e aperte SAQUE",hintRaid:"Posicione tropas nos tiles brilhantes da borda",offline:"Suas equipes trabalharam enquanto você esteve fora",saved:"Progresso salvo",resetDone:"Base apagada. Boa sorte, Supervisor.",built:"Construção iniciada",buildDone:"Construção concluída",upDone:"Melhoria concluída",unlocked:"Desbloqueado: {b}",trainDone:"{u} pronto",noSpace:"Campos cheios",collected:"+{n} {r}",fullStore:"Armazéns cheios — construa mais",raidTitle:"OPERAÇÕES DE SAQUE",scout:"EXPLORAR TERRA ALEATÓRIA",campaign:"POSTOS DA CAMPANHA",out1:"Posto Enferrujado",out2:"Desfiladeiro Brilhante",out3:"Forte da Cratera",out4:"Catedral de Aço",out5:"O Mar do Brilho",loot:"Saque disponível",deployHint:"Toque no perímetro marcado • segure para fluxo",endB:"TERMINAR BATALHA",destroy:"Destruição",victory:"VITÓRIA",defeat:"DERROTA",gained:"Saque garantido",lost:"Tropas perdidas",returned:"Sobreviventes voltaram",reward:"Recompensa tech",home:"VOLTAR À BASE",star1:"50% destruição",star2:"Bunker destruído",star3:"Aniquilação total",firstWin:"Bônus da 1ª vitória",achT:"COMENDAÇÕES DA TERRA",a1:"Primeiras Fundações",a1d:"Posicione 5 edifícios",a2:"Prospector de Tampinhas",a2d:"Colete 2.000 tampinhas",a3:"Senhor Saqueador",a3d:"Vença 3 saques",a4:"Demolidor",a4d:"Destrua 100 estruturas inimigas",a5:"O Supervisor",a5d:"Bunker nível 3",a6:"Colecionador de Estrelas",a6d:"Ganhe 15 estrelas",a7:"Lenda do Brilho",a7d:"Conquiste os 5 postos",claim:"RESGATAR",claimed:"RESGATADO",prog:"Progresso",bBunker:"Bunker do Supervisor",bBunkerD:"Coração do assentamento. Desbloqueia edifícios e níveis.",bCap:"Prensa de Tampinhas",bCapD:"Estampa tampinhas de sucata. Toque para coletar.",bSludge:"Extrator de Lama",bSludgeD:"Bombeia lama irradiada. Toque para coletar.",bTre:"Tesouraria do Abrigo",bTreD:"Armazém blindado de tampinhas.",bTank:"Tanque de Contenção",bTankD:"Tanque blindado de lama.",bBar:"Pátio de Treino",bBarD:"Treina tropas. Melhorias liberam unidades.",bCamp:"Campo Militar",bCampD:"Abriga seu exército treinado.",bWall:"Muro de Sucata",bWallD:"Barreira soldada. Bloqueia tropas terrestres.",bTur:"Torreta Auto",bTurD:"Fogo balístico rápido. Ar e solo.",bLas:"Torre Laser",bLasD:"Feixe de energia contínuo e escaldante.",bMor:"Morteiro Fat Man",bMorD:"Mini-nukes em área. Cego de perto, não acerta ar.",bTes:"Bobina Tesla",bTesD:"Armadilha oculta. Surge e encadeia raios.",uRai:"Saqueador da Terra",uRaiD:"Catador rápido com rifle caseiro. Ataca tudo.",uTro:"Soldado do Abrigo",uTroD:"Veterano de rifle de assalto em armadura.",uBru:"Bruto Super Mutante",uBruD:"Tanque gigante. Esmaga defesas primeiro.",uSap:"Sapador Protectron",uSapD:"Vai direto aos muros e se autodestrói.",uPal:"Paladino da Irmandade",uPalD:"Armadura de força, plasma, blindagem pesada.",uDro:"Drone Vertibird",uDroD:"Voa sobre muros. Caça defesas.",tAny:"Alvo: mais próximo",tDef:"Alvo: defesas",tWall:"Alvo: muros",fly:"Voador",spl:"Área",blind:"Ponto cego",chain:"Corrente ×{n}",armorP:"Armadura {n}%",boom:"Autodestruição",wallX:"×{n} vs muros",found:"Assentamento inimigo localizado",bStart:"Batalha iniciada — boa caça",starGot:"Estrela ganha!",bunkerDown:"Bunker inimigo destruído!",wiped:"ANIQUILAÇÃO TOTAL",techGot:"+{n} Tecnologia",needTroops:"Treine tropas antes do saque",maxCount:"Máximo atingido",construct:"Em construção",upg:"Melhorando",sec:"s",min:"m",perMin:"/min",finishFor:"Terminar: {n} tech",targets:"Alvo",blindR:"Alcance mín",back:"RECUAR",troops:"Tropas",stars:"Estrelas",best:"Melhor",seqLock:"Vença o posto anterior primeiro",on:"SIM",off:"NÃO",saveNow:"SALVAR AGORA",autoNote:"Salvamento automático a cada poucos segundos",enemy:"Inimigo",yourBase:"SEU ASSENTAMENTO",next:"Próximo nível"},
+ja:{title:"ウェイストランド・クラン",sub:"再建せよ。訓練せよ。輝きを襲え。",play:"荒野へ",ctrl:"ドラッグ/WASDで移動 • ホイールでズーム • タップで選択・建設・出撃",caps:"ボトルキャップ",sludge:"放射スラッジ",tech:"戦前テクノロジー",build:"建設",train:"訓練",raid:"襲撃",ach:"勲章",settings:"システム",sound:"サウンド",language:"言語",reset:"基地リセット",resetQ:"基地を消去して最初からやり直しますか？",yes:"はい",no:"いいえ",close:"閉じる",cancel:"キャンセル",ok:"OK",upgrade:"アップグレード",move:"移動",finish:"即時完了",collect:"回収",info:"情報",lvl:"レベル",max:"最大",hp:"HP",dps:"DPS",dmg:"ダメージ",range:"射程",speed:"速度",house:"収容数",cost:"コスト",time:"時間",capa:"容量",prod:"生産量",store:"貯蔵",unlock:"バンカーレベルで解放",locked:"ロック中",needB:"バンカーLv{n}が必要",noRes:"{r}が不足",full:"貯蔵庫が満杯！",queue:"訓練キュー",qEmpty:"キューは空です",campCap:"キャンプ容量",army:"軍隊",tabRes:"資源",tabArmy:"軍隊",tabDef:"防衛",owned:"建設済み",placeHint:"緑のタイルをタップして配置",wallHint:"ドラッグで壁を描く",moveHint:"新しい場所をタップ • キャンセルで中止",badSpot:"配置できません！",welcome:"ようこそ、監督者。荒野が待っている。",hintCollect:"キャッププレスをタップして回収",hintBuild:"建設を開いて集落を拡張しよう",hintTrain:"レイダーを訓練して襲撃へ",hintRaid:"光る外周タイルに部隊を配置",offline:"留守の間も作業員が働いていました",saved:"進行状況を保存しました",resetDone:"基地を消去しました。幸運を。",built:"建設開始",buildDone:"建設完了",upDone:"アップグレード完了",unlocked:"解放：{b}",trainDone:"{u}の訓練完了",noSpace:"キャンプが満杯",collected:"+{n} {r}",fullStore:"貯蔵庫満杯 — 増設しよう",raidTitle:"襲撃作戦",scout:"ランダムな荒野を偵察",campaign:"キャンペーン前哨地",out1:"錆びた検問所",out2:"輝く峡谷",out3:"クレーター要塞",out4:"鋼の大聖堂",out5:"輝きの海",loot:"略奪可能資源",deployHint:"マークされた外周をタップ • 長押しで連続配置",endB:"戦闘終了",destroy:"破壊率",victory:"勝利",defeat:"敗北",gained:"獲得戦利品",lost:"失った部隊",returned:"生存者が帰還",reward:"技術報酬",home:"基地へ帰還",star1:"破壊率50%",star2:"バンカー破壊",star3:"完全殲滅",firstWin:"初勝利ボーナス",achT:"荒野の勲章",a1:"最初の礎",a1d:"建物を5つ配置",a2:"キャップ探鉱者",a2d:"キャップを2000回収",a3:"襲撃の覇者",a3d:"襲撃に3回勝利",a4:"破壊屋",a4d:"敵の構造物を100破壊",a5:"監督者",a5d:"バンカーLv3に到達",a6:"星の収集家",a6d:"襲撃の星を15獲得",a7:"輝きの伝説",a7d:"5つの前哨地を制圧",claim:"受取",claimed:"受取済",prog:"進捗",bBunker:"監督者のバンカー",bBunkerD:"集落の心臓。建物とレベルを解放。",bCap:"キャッププレス",bCapD:"スクラップからキャップを鋳造。タップで回収。",bSludge:"スラッジ抽出機",bSludgeD:"放射スラッジを汲み上げる。タップで回収。",bTre:"金庫",bTreD:"キャップの装甲貯蔵庫。",bTank:"遮蔽タンク",bTankD:"スラッジ用遮蔽タンク。",bBar:"訓練場",bBarD:"部隊を訓練。強化でユニット解放。",bCamp:"軍事キャンプ",bCampD:"訓練済み軍隊を収容。",bWall:"スクラップの壁",bWallD:"溶接バリケード。地上部隊を阻む。",bTur:"自動タレット",bTurD:"高速実弾射撃。対空対地両用。",bLas:"レーザータワー",bLasD:"灼熱の持続エネルギービーム。",bMor:"ファットマン迫撃砲",bMorD:"ミニ核弾の範囲攻撃。至近は死角、対空不可。",bTes:"テスラコイル",bTesD:"隠し罠。出現して連鎖稲妻。",uRai:"荒野のレイダー",uRaiD:"快速のパイプライフル拾い屋。何でも狙う。",uTro:"金庫室の兵士",uTroD:"金庫室装甲のアサルトライフル兵。",uBru:"スーパーミュータント",uBruD:"巨大タンク。防衛施設を優先破壊。",uSap:"プロテクトロン工兵",uSapD:"壁へ直行して自爆する。",uPal:" Brotherhoodパラディン",uPalD:"パワーアーマー、プラズマ、重装甲。",uDro:"バーチバードドローン",uDroD:"壁を飛び越え防衛施設を狙う。",tAny:"標的：最寄り",tDef:"標的：防衛施設",tWall:"標的：壁",fly:"飛行",spl:"範囲攻撃",blind:"死角",chain:"連鎖×{n}",armorP:"装甲{n}%",boom:"自爆",wallX:"対壁×{n}",found:"敵の集落を発見",bStart:"戦闘開始 — 良き狩りを",starGot:"星を獲得！",bunkerDown:"敵バンカー破壊！",wiped:"完全殲滅",techGot:"+{n} 戦前技術",needTroops:"襲撃前に部隊を訓練しよう",maxCount:"上限に到達",construct:"建設中",upg:"強化中",sec:"秒",min:"分",perMin:"/分",finishFor:"{n}技術で完了",targets:"標的",blindR:"最小射程",back:"撤退",troops:"部隊",stars:"星",best:"最高",seqLock:"前の前哨地を先に制圧せよ",on:"オン",off:"オフ",saveNow:"今すぐ保存",autoNote:"数秒ごとに自動保存",enemy:"敵",yourBase:"あなたの集落",next:"次レベル"}
+};
+const BD={
+bunker:{n:"bBunker",d:"bBunkerD",size:4,cat:"res",max:5,unlock:1,counts:[1,1,1,1,1],res:"caps",cost:[0,3000,8000,16000,30000],time:[0,45,120,300,600],hp:[1600,2300,3300,4600,6200],capa:[2000,3500,5500,8000,12000]},
+cap:{n:"bCap",d:"bCapD",size:3,cat:"res",max:4,unlock:1,counts:[2,3,4,5,6],res:"sludge",cost:[150,400,900,1900],time:[5,25,70,160],hp:[420,560,740,980],rate:[16,27,42,64],buffer:[700,1200,2000,3200],store:"caps"},
+sludge:{n:"bSludge",d:"bSludgeD",size:3,cat:"res",max:4,unlock:1,counts:[2,3,4,5,6],res:"caps",cost:[150,400,900,1900],time:[5,25,70,160],hp:[420,560,740,980],rate:[16,27,42,64],buffer:[700,1200,2000,3200],store:"sludge"},
+treasury:{n:"bTre",d:"bTreD",size:3,cat:"res",max:4,unlock:1,counts:[1,1,2,2,3],res:"sludge",cost:[300,800,1800,3600],time:[10,40,100,220],hp:[600,800,1050,1400],capa:[3000,6500,13000,24000],store:"caps"},
+tank:{n:"bTank",d:"bTankD",size:3,cat:"res",max:4,unlock:1,counts:[1,1,2,2,3],res:"caps",cost:[300,800,1800,3600],time:[10,40,100,220],hp:[600,800,1050,1400],capa:[3000,6500,13000,24000],store:"sludge"},
+barracks:{n:"bBar",d:"bBarD",size:3,cat:"army",max:4,unlock:1,counts:[1,2,2,3,4],res:"sludge",cost:[200,600,1400,3000],time:[10,45,110,240],hp:[500,650,850,1100],speed:[1,1.15,1.3,1.5]},
+camp:{n:"bCamp",d:"bCampD",size:4,cat:"army",max:4,unlock:1,counts:[1,2,2,3,4],res:"sludge",cost:[250,700,1600,3400],time:[10,40,100,220],hp:[500,650,850,1100],capa:[20,30,40,50]},
+wall:{n:"bWall",d:"bWallD",size:1,cat:"def",max:4,unlock:1,counts:[25,50,75,100,125],res:"caps",cost:[50,150,400,900],time:[0,0,0,0],hp:[350,700,1300,2200]},
+turret:{n:"bTur",d:"bTurD",size:2,cat:"def",max:4,unlock:1,counts:[2,3,4,5,6],res:"caps",cost:[250,700,1500,3200],time:[8,35,90,200],hp:[450,600,790,1020],dps:[32,44,60,80],range:[6,6.5,7,7.5],air:true,rate:0.28,def:true},
+laser:{n:"bLas",d:"bLasD",size:2,cat:"def",max:4,unlock:2,counts:[0,1,2,3,4],res:"caps",cost:[900,1800,3600,7000],time:[40,90,180,360],hp:[520,690,900,1160],dps:[55,75,102,138],range:[7,7.5,8,8.5],air:true,beam:true,def:true},
+mortar:{n:"bMor",d:"bMorD",size:3,cat:"def",max:4,unlock:3,counts:[0,0,1,2,3],res:"caps",cost:[2200,4200,7500,12000],time:[120,240,420,700],hp:[480,640,850,1100],dmg:[95,130,175,235],range:[11,11.5,12,12.5],min:4,splash:1.9,rate:3.6,air:false,def:true},
+tesla:{n:"bTes",d:"bTesD",size:2,cat:"def",max:4,unlock:3,counts:[0,0,2,3,4],res:"caps",cost:[1400,2600,4800,8500],time:[90,180,330,560],hp:[400,540,720,950],dps:[42,58,78,105],range:[5.5,6,6.5,7],chain:3,rate:0.9,air:true,hidden:true,def:true}
+};
+const UD={
+raider:{n:"uRai",d:"uRaiD",hp:100,dps:26,range:1.1,speed:2.6,house:1,cost:25,time:4,target:"any",unlock:1,col:"#c9a06a"},
+trooper:{n:"uTro",d:"uTroD",hp:150,dps:34,range:4.2,speed:2.2,house:2,cost:70,time:6,target:"any",unlock:1,col:"#3f6bd9"},
+brute:{n:"uBru",d:"uBruD",hp:650,dps:45,range:1.2,speed:1.6,house:5,cost:180,time:10,target:"def",unlock:2,col:"#6fae4a"},
+sapper:{n:"uSap",d:"uSapD",hp:90,dps:0,range:0.9,speed:3.0,house:2,cost:120,time:8,target:"wall",unlock:2,bomb:450,wallMult:15,splash:1.7,col:"#b9c2cc"},
+paladin:{n:"uPal",d:"uPalD",hp:950,dps:95,range:3.4,speed:1.8,house:8,cost:400,time:16,target:"any",armor:0.35,unlock:3,col:"#9aa8b8"},
+drone:{n:"uDro",d:"uDroD",hp:380,dps:62,range:3.0,speed:2.4,house:5,cost:300,time:14,target:"def",fly:true,unlock:3,col:"#8d99a6"}
+};
+const UTYPES=Object.keys(UD),BTYPES=Object.keys(BD);
+const CAMPAIGN=[
+{key:"out1",lvl:1,tech:5,loot:1000,seed:11,ring:[11,11,8,8],gaps:[[14,18],[15,18]],b:[["bunker",13,13,1],["turret",11,12,1],["turret",17,16,1],["cap",7,8,1],["sludge",20,8,1],["treasury",17,20,1],["tank",8,20,1],["camp",6,15,1],["barracks",21,14,1]]},
+{key:"out2",lvl:2,tech:8,loot:2400,seed:23,ring:[10,10,10,10],gaps:[[14,19],[15,19],[10,14]],b:[["bunker",13,13,2],["turret",11,11,2],["turret",17,11,2],["laser",14,17,1],["turret",11,16,1],["cap",6,7,2],["cap",22,9,1],["sludge",7,22,2],["sludge",21,21,1],["treasury",16,16,2],["tank",11,13,2],["camp",5,13,2],["barracks",22,16,2]]},
+{key:"out3",lvl:3,tech:12,loot:4200,seed:37,ring:[9,9,12,12],gaps:[[14,20],[15,20],[9,13],[20,16]],b:[["bunker",13,13,3],["turret",10,10,3],["turret",18,10,3],["laser",10,17,2],["laser",18,17,2],["mortar",14,10,1],["tesla",12,16,1],["tesla",16,16,1],["cap",5,6,3],["cap",23,6,2],["sludge",5,23,3],["sludge",23,23,2],["treasury",16,13,3],["tank",11,13,3],["camp",4,14,3],["camp",24,14,3],["barracks",14,23,3]]},
+{key:"out4",lvl:4,tech:16,loot:6800,seed:51,ring:[8,8,14,14],gaps:[[14,21],[15,21],[8,12],[21,17]],b:[["bunker",13,13,4],["turret",9,9,4],["turret",19,9,4],["turret",9,18,3],["laser",19,18,3],["laser",14,9,3],["mortar",11,15,2],["mortar",17,15,2],["tesla",12,11,2],["tesla",17,11,2],["cap",4,5,4],["cap",24,5,3],["sludge",4,24,4],["sludge",24,24,3],["treasury",16,16,4],["tank",11,17,4],["camp",3,13,4],["camp",25,13,4],["barracks",13,24,4],["barracks",16,24,3]]},
+{key:"out5",lvl:4,tech:25,loot:10500,seed:77,ring:[7,7,16,16],gaps:[[14,22],[15,22],[7,11],[22,18]],b:[["bunker",13,13,4],["turret",8,8,4],["turret",20,8,4],["turret",8,19,4],["turret",20,19,4],["laser",14,8,4],["laser",8,14,4],["laser",20,14,3],["mortar",11,11,3],["mortar",17,17,3],["mortar",17,11,3],["tesla",11,17,3],["tesla",13,17,3],["tesla",17,13,3],["cap",3,4,4],["cap",25,4,4],["sludge",3,25,4],["sludge",25,25,4],["treasury",16,15,4],["treasury",11,14,4],["tank",15,16,4],["tank",12,12,4],["camp",2,12,4],["camp",26,15,4],["barracks",12,25,4],["barracks",16,25,4]]}
+];
+const ACH=[
+{k:"a1",stat:"placed",need:5,tech:5},{k:"a2",stat:"collected",need:2000,tech:5},{k:"a3",stat:"wins",need:3,tech:10},{k:"a4",stat:"destroyed",need:100,tech:10},{k:"a5",stat:"bunker",need:3,tech:15},{k:"a6",stat:"stars",need:15,tech:15},{k:"a7",stat:"outposts",need:5,tech:30}
+];
+const SAVE_KEY="wasteland_clans_v1";
+let uid=1,T=0,mode="base",G=null,R=null,P=null,selected=null,currentPanel=null,panelArg=null,navVersion=0;
+let parts=[],projs=[],bolts=[],shrooms=[],idleUnits=[],tumbleweeds=[];
+let shake=0,hudTick=0,cardTick=0,saveTick=0,ambTick=0,geigerTick=0,hintTimers=[];
+const cam={x:0,y:0,zoom:1,tx:0,ty:0,tz:1};
+const keys={};
+const cvs=document.getElementById("game"),ctx=cvs.getContext("2d");
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2);
+let homeGround=null,raidGround=null;
+const GROUND_PAD=140,GROUND_W=GRID*TW+GROUND_PAD*2,GROUND_H=GRID*TH+GROUND_PAD*2+80,GOX=GRID*HW+GROUND_PAD,GOY=GROUND_PAD+40;
+const ICONS={};
+function t(k,v){let s=(I18N[G.lang]&&I18N[G.lang][k])||I18N.en[k]||k;if(v)for(const p in v)s=s.replace("{"+p+"}",v[p]);return s;}
+function fmt(n){n=Math.floor(n);if(n>=1e6)return(n/1e6).toFixed(1)+"M";if(n>=1e4)return(n/1e3).toFixed(1)+"K";return n.toLocaleString(G.lang);}
+function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function fmtDur(s){s=Math.ceil(s);return s>=60?Math.floor(s/60)+t("min")+(s%60?" "+s%60+t("sec"):""):s+t("sec");}
+function isoX(i,j){return(i-j)*HW;}
+function isoY(i,j){return(i+j)*HH;}
+function bCenter(b){return{x:isoX(b.x+b.size/2,b.y+b.size/2),y:isoY(b.x+b.size/2,b.y+b.size/2)};}
+function screenToWorld(px,py){return{x:(px-W/2)/cam.zoom+cam.x,y:(py-H/2)/cam.zoom+cam.y};}
+function worldToTile(wx,wy){return{x:Math.floor((wx/HW+wy/HH)/2),y:Math.floor((wy/HH-wx/HW)/2)};}
+function bunkerLvl(){const b=G.buildings.find(x=>x.t==="bunker");return b?b.lvl:1;}
+function maxLvlFor(type){return type==="bunker"?5:Math.min(4,bunkerLvl()+1);}
+function countOf(type){return G.buildings.filter(b=>b.t===type).length;}
+function maxCount(type){return BD[type].counts[bunkerLvl()-1];}
+function capacity(res){let c=0;for(const b of G.buildings){if(b.cEnd)continue;const d=BD[b.t];if(b.t==="bunker")c+=d.capa[b.lvl-1];else if(d.store===res&&d.capa)c+=d.capa[b.lvl-1];}return c;}
+function campCap(){let c=0;for(const b of G.buildings)if(b.t==="camp"&&!b.cEnd)c+=BD.camp.capa[b.lvl-1];return c;}
+function armyUsed(){let u=0;for(const k of UTYPES)u+=(G.army[k]||0)*UD[k].house;for(const q of G.queue)u+=UD[q.u].house;return u;}
+function maxBarracks(){let l=0;for(const b of G.buildings)if(b.t==="barracks"&&!b.cEnd)l=Math.max(l,b.lvl);return l;}
+function trainSpeed(){let s=1;for(const b of G.buildings)if(b.t==="barracks"&&!b.cEnd)s=Math.max(s,BD.barracks.speed[b.lvl-1]);return s;}
+function makeBuilding(tp,x,y,lvl){const d=BD[tp];return{id:uid++,t:tp,x,y,lvl,size:d.size,hp:d.hp[lvl-1],maxHp:d.hp[lvl-1],stored:0,cEnd:0,uEnd:0,cDur:0,uDur:0,flash:0,cd:rnd(0.5),aim:rnd(TAU),revealed:!d.hidden,rise:d.hidden?0:1,dead:false,enemy:false,lootC:0,lootS:0,lootTick:0,beamT:null,seed:rnd(100)};}
+function freshState(){const s={v:1,lang:"en",muted:false,res:{caps:1200,sludge:1200,tech:20},buildings:[],army:{raider:8,trooper:4,brute:0,sapper:0,paladin:0,drone:0},queue:[],stats:{placed:0,collected:0,wins:0,destroyed:0,stars:0,raids:0},claimed:[],campStars:[0,0,0,0,0],seed:irnd(1,99999),last:Date.now(),tut:0};
+const mk=(tp,x,y,l)=>{const b=makeBuilding(tp,x,y,l);s.buildings.push(b);return b;};
+mk("bunker",13,13,1);mk("cap",8,10,1);mk("sludge",19,10,1);mk("camp",8,17,1);mk("barracks",19,17,1);mk("turret",13,9,1);
+for(let i=11;i<=18;i++){mk("wall",i,8,1);mk("wall",i,19,1);}
+for(let j=9;j<=18;j++){mk("wall",10,j,1);mk("wall",19,j,1);}
+s.buildings.find(b=>b.t==="cap").stored=120;s.buildings.find(b=>b.t==="sludge").stored=120;
+return s;}
+function save(){try{G.last=Date.now();const o={v:1,lang:G.lang,muted:G.muted,res:G.res,army:G.army,queue:G.queue,stats:G.stats,claimed:G.claimed,campStars:G.campStars,seed:G.seed,last:G.last,tut:G.tut,buildings:G.buildings.map(b=>({t:b.t,x:b.x,y:b.y,lvl:b.lvl,stored:Math.floor(b.stored),cEnd:b.cEnd,uEnd:b.uEnd,cDur:b.cDur,uDur:b.uDur}))};localStorage.setItem(SAVE_KEY,JSON.stringify(o));}catch(e){}}
+function load(){let s=null;try{const raw=localStorage.getItem(SAVE_KEY);if(raw)s=JSON.parse(raw);}catch(e){}
+if(!s||s.v!==1){G=freshState();G.grid=new Array(GRID*GRID).fill(null);rebuildGrid(G.buildings,G.grid);return false;}
+G={v:1,lang:s.lang||"en",muted:!!s.muted,res:s.res,army:s.army,queue:s.queue||[],stats:s.stats,claimed:s.claimed||[],campStars:s.campStars||[0,0,0,0,0],seed:s.seed,last:s.last,tut:s.tut||0,buildings:[],grid:new Array(GRID*GRID).fill(null)};
+for(const k of UTYPES)if(G.army[k]===undefined)G.army[k]=0;
+for(const o of s.buildings){const b=makeBuilding(o.t,o.x,o.y,o.lvl);b.stored=o.stored||0;b.cEnd=o.cEnd||0;b.uEnd=o.uEnd||0;b.cDur=o.cDur||0;b.uDur=o.uDur||0;G.buildings.push(b);}
+rebuildGrid(G.buildings,G.grid);
+const away=(Date.now()-(s.last||Date.now()))/1000;
+if(away>20){for(const b of G.buildings){const d=BD[b.t];if(d.rate&&!b.cEnd)b.stored=Math.min(d.buffer[b.lvl-1],b.stored+d.rate[b.lvl-1]/60*Math.min(away,7200));}}
+return away>60;}
+function rebuildGrid(list,grid){grid.fill(null);for(const b of list){if(b.dead)continue;for(let j=b.y;j<b.y+b.size;j++)for(let i=b.x;i<b.x+b.size;i++)if(i>=0&&j>=0&&i<GRID&&j<GRID)grid[j*GRID+i]=b;}}
+function cellsFree(tp,gx,gy,ignore,list){const s=BD[tp].size;if(gx<0||gy<0||gx+s>GRID||gy+s>GRID)return false;const grid=list===G.buildings?G.grid:R.grid;for(let j=gy;j<gy+s;j++)for(let i=gx;i<gx+s;i++){const c=grid[j*GRID+i];if(c&&c!==ignore)return false;}return true;}
+let AC=null,master=null,noiseBuf=null;const SL={};
+function thr(k,ms){const n=performance.now();if(n-(SL[k]||0)<ms)return false;SL[k]=n;return true;}
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=G.muted?0:0.5;master.connect(AC.destination);noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;startAmbient();}catch(e){}}
+function tone(f,dur,type,vol,slide,delay){if(!AC||G.muted)return;const t0=AC.currentTime+(delay||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.05);}
+function noise(dur,vol,freq,type,slide,delay){if(!AC||G.muted)return;const t0=AC.currentTime+(delay||0);const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;const f=AC.createBiquadFilter();f.type=type||"lowpass";f.frequency.setValueAtTime(freq,t0);if(slide)f.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t0+dur);f.Q.value=1;const g=AC.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);src.connect(f);f.connect(g);g.connect(master);src.start(t0);src.stop(t0+dur+0.05);}
+function startAmbient(){if(!AC)return;const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=240;const g=AC.createGain();g.gain.value=0.045;const lfo=AC.createOscillator();lfo.frequency.value=0.09;const lg=AC.createGain();lg.gain.value=110;lfo.connect(lg);lg.connect(f.frequency);src.connect(f);f.connect(g);g.connect(master);src.start();lfo.start();}
+const S={
+click(){tone(880,0.05,"square",0.12,660);},
+select(){tone(520,0.06,"square",0.1,780);},
+error(){tone(160,0.18,"sawtooth",0.14,110);},
+thud(){noise(0.22,0.4,300,"lowpass",80);tone(70,0.22,"sine",0.4,45);},
+collect(){tone(1046,0.09,"sine",0.16);tone(1568,0.14,"sine",0.14,0,0.07);},
+build(){noise(0.15,0.25,900,"bandpass");tone(220,0.12,"square",0.1,180);},
+upDone(){tone(523,0.1,"square",0.12);tone(659,0.1,"square",0.12,0,0.09);tone(784,0.18,"square",0.14,0,0.18);},
+trainDone(){tone(784,0.08,"triangle",0.15);tone(1046,0.15,"triangle",0.15,0,0.08);},
+gun(){if(thr("gun",55)){noise(0.07,0.22,2400,"bandpass",600);tone(180,0.05,"square",0.08,90);}},
+laser(){if(thr("laser",130)){tone(1800,0.14,"sawtooth",0.06,300);}},
+plasma(){if(thr("plasma",70)){tone(900,0.14,"square",0.09,220);noise(0.08,0.06,3000,"highpass");}},
+mortarFire(){noise(0.3,0.35,500,"lowpass",120);tone(90,0.3,"sine",0.3,50);},
+nuke(){noise(1.4,0.6,900,"lowpass",60);tone(50,1.2,"sine",0.5,28);noise(0.5,0.3,4000,"highpass",300);},
+tesla(){if(thr("tesla",90)){noise(0.12,0.2,4500,"highpass");tone(2400,0.1,"sawtooth",0.08,200);}},
+explode(){if(thr("explode",80)){noise(0.5,0.4,1200,"lowpass",100);tone(80,0.4,"sine",0.3,40);}},
+deploy(){noise(0.12,0.15,1500,"bandpass",400);tone(300,0.1,"triangle",0.12,500);},
+star(){tone(1318,0.12,"sine",0.18);tone(1760,0.2,"sine",0.16,0,0.1);},
+win(){[523,659,784,1046].forEach((f,i)=>tone(f,0.25,"square",0.14,0,i*0.14));},
+lose(){[330,262,196].forEach((f,i)=>tone(f,0.35,"sawtooth",0.12,f*0.9,i*0.22));},
+geiger(){noise(0.02,0.06,6000,"highpass");},
+pop(){tone(400,0.08,"triangle",0.14,700);}
+};
+function toast(msg,cls,dur){const box=document.getElementById("toasts");const el=document.createElement("div");el.className="toast"+(cls?" "+cls:"");el.textContent=msg;box.appendChild(el);while(box.children.length>4)box.removeChild(box.firstChild);setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),450);},dur||3400);}
+function buildGround(seed,glow){const c=document.createElement("canvas");c.width=GROUND_W;c.height=GROUND_H;const g=c.getContext("2d");const rng=mulberry(seed);
+g.fillStyle="#050805";g.fillRect(0,0,GROUND_W,GROUND_H);
+const vg=g.createRadialGradient(GOX,GOY+GRID*HH,100,GOX,GOY+GRID*HH,GRID*HW*1.3);vg.addColorStop(0,"rgba(60,70,40,0.25)");vg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=vg;g.fillRect(0,0,GROUND_W,GROUND_H);
+g.save();g.translate(GOX,GOY);
+for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++){const x=isoX(i,j),y=isoY(i,j);const r=rng();let base;
+if(r<0.08)base=mixc("#3a3a38","#2c2c2a",rng());else if(r<0.14&&glow)base=mixc("#3d5a20","#2c4416",rng());else base=mixc("#8a7448","#6e5a38",rng()*0.9);
+if(glow&&rng()<0.1)base=mixc(base,"#5a7a2a",0.5);
+g.fillStyle=base;g.beginPath();g.moveTo(x,y);g.lineTo(x+HW,y+HH);g.lineTo(x,y+TH);g.lineTo(x-HW,y+HH);g.closePath();g.fill();
+g.strokeStyle="rgba(0,0,0,0.18)";g.lineWidth=1;g.stroke();
+const cx=x,cy=y+HH;
+if(r<0.08){g.strokeStyle="rgba(15,15,14,0.7)";g.lineWidth=1.2;g.beginPath();let px=cx-14+rng()*8,py=cy-4+rng()*8;g.moveTo(px,py);for(let k=0;k<3;k++){px+=6+rng()*8;py+=(rng()-0.5)*10;g.lineTo(px,py);}g.stroke();}
+else if(r>0.94){g.fillStyle="rgba(30,26,18,0.5)";g.beginPath();g.ellipse(cx+(rng()-0.5)*20,cy+(rng()-0.5)*8,4+rng()*5,2+rng()*3,0,0,TAU);g.fill();}
+if(rng()<0.05){const dx=cx+(rng()-0.5)*30,dy=cy+(rng()-0.5)*12;g.fillStyle=mixc("#4a4038","#2e2822",rng());g.beginPath();g.ellipse(dx,dy,2.5+rng()*2,1.5+rng(),0,0,TAU);g.fill();}
+if(rng()<0.025){const dx=cx+(rng()-0.5)*24,dy=cy+(rng()-0.5)*10;g.strokeStyle="#3a342c";g.lineWidth=2.4;g.beginPath();g.ellipse(dx,dy,5,3,rng(),0,TAU);g.stroke();}
+if(rng()<(glow?0.06:0.02)){const dx=cx+(rng()-0.5)*22,dy=cy+(rng()-0.5)*8;const gr=g.createRadialGradient(dx,dy,1,dx,dy,10);gr.addColorStop(0,"rgba(141,255,63,0.55)");gr.addColorStop(1,"rgba(141,255,63,0)");g.fillStyle=gr;g.beginPath();g.ellipse(dx,dy,10,5,0,0,TAU);g.fill();g.fillStyle="rgba(180,255,120,0.5)";g.beginPath();g.ellipse(dx,dy,4,2,0,0,TAU);g.fill();}
+if(rng()<0.02){const dx=cx+(rng()-0.5)*26,dy=cy+(rng()-0.5)*10;g.strokeStyle="#c9c2b0";g.lineWidth=1.4;g.beginPath();g.moveTo(dx-4,dy);g.lineTo(dx+4,dy-2);g.moveTo(dx-2,dy+2);g.lineTo(dx+3,dy+2);g.stroke();}}
+g.strokeStyle="rgba(255,176,0,0.25)";g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(isoX(GRID,0),isoY(GRID,0));g.lineTo(isoX(GRID,GRID),isoY(GRID,GRID));g.lineTo(isoX(0,GRID),isoY(0,GRID));g.closePath();g.stroke();
+g.restore();return c;}
+function stampCrater(gc,wx,wy,r){const g=gc.getContext("2d");g.save();g.translate(GOX+wx,GOY+wy);const gr=g.createRadialGradient(0,0,1,0,0,r);gr.addColorStop(0,"rgba(12,9,6,0.9)");gr.addColorStop(0.6,"rgba(20,15,9,0.7)");gr.addColorStop(1,"rgba(20,15,9,0)");g.fillStyle=gr;g.beginPath();g.ellipse(0,0,r,r*0.55,0,0,TAU);g.fill();g.strokeStyle="rgba(120,95,55,0.4)";g.lineWidth=2;g.beginPath();g.ellipse(0,-1,r*0.7,r*0.38,0,Math.PI*1.1,Math.PI*1.9);g.stroke();for(let i=0;i<6;i++){const a=rnd(TAU);g.strokeStyle="rgba(10,8,5,0.5)";g.lineWidth=1.5;g.beginPath();g.moveTo(Math.cos(a)*r*0.5,Math.sin(a)*r*0.28);g.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*0.66);g.stroke();}g.restore();}
+function tier(l){const TT=[{a:"#7a5a38",b:"#5c422a",c:"#42301e",m:"#8b8b7c"},{a:"#6f7a4a",b:"#545e36",c:"#3c4426",m:"#9aa08c"},{a:"#8d99a6",b:"#6b7683",c:"#4c5560",m:"#b9c2cc"},{a:"#aeb9c6",b:"#8492a1",c:"#5d6b7a",m:"#dde5ee"},{a:"#c3cfdd",b:"#93a3b4",c:"#6a7a8c",m:"#f2f7ff"}];return TT[clamp(l-1,0,4)];}
+function facePts(cx,cy,w,d){return{N:{x:cx+(d-w)*HW/2,y:cy-(w+d)*HH/2},E:{x:cx+(w+d)*HW/2,y:cy+(w-d)*HH/2},S:{x:cx+(w-d)*HW/2,y:cy+(w+d)*HH/2},W:{x:cx-(w+d)*HW/2,y:cy+(d-w)*HH/2}};}
+function isoBox(g,cx,cy,w,d,h,ct,cl,cr){const p=facePts(cx,cy,w,d);
+g.fillStyle=cl;g.beginPath();g.moveTo(p.W.x,p.W.y-h);g.lineTo(p.S.x,p.S.y-h);g.lineTo(p.S.x,p.S.y);g.lineTo(p.W.x,p.W.y);g.closePath();g.fill();g.strokeStyle="rgba(0,0,0,0.35)";g.lineWidth=1;g.stroke();
+g.fillStyle=cr;g.beginPath();g.moveTo(p.S.x,p.S.y-h);g.lineTo(p.E.x,p.E.y-h);g.lineTo(p.E.x,p.E.y);g.lineTo(p.S.x,p.S.y);g.closePath();g.fill();g.stroke();
+g.fillStyle=ct;g.beginPath();g.moveTo(p.N.x,p.N.y-h);g.lineTo(p.E.x,p.E.y-h);g.lineTo(p.S.x,p.S.y-h);g.lineTo(p.W.x,p.W.y-h);g.closePath();g.fill();g.stroke();
+g.strokeStyle="rgba(255,255,255,0.14)";g.beginPath();g.moveTo(p.W.x,p.W.y-h);g.lineTo(p.N.x,p.N.y-h);g.lineTo(p.E.x,p.E.y-h);g.stroke();return p;}
+function cyl(g,x,y,rx,ry,h,side,top){g.fillStyle=side;g.beginPath();g.moveTo(x-rx,y-h);g.lineTo(x-rx,y);g.ellipse(x,y,rx,ry,0,Math.PI,0,true);g.lineTo(x+rx,y-h);g.ellipse(x,y-h,rx,ry,0,0,Math.PI,false);g.closePath();g.fill();g.strokeStyle="rgba(0,0,0,0.35)";g.lineWidth=1;g.stroke();g.fillStyle=top;g.beginPath();g.ellipse(x,y-h,rx,ry,0,0,TAU);g.fill();g.stroke();}
+function glow(g,x,y,r,color,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color.replace(")",","+a+")").replace("rgb","rgba"));gr.addColorStop(1,color.replace(")",",0)").replace("rgb","rgba"));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+function glowHex(g,x,y,r,hex,a){const rr=parseInt(hex.slice(1,3),16),gg=parseInt(hex.slice(3,5),16),bb=parseInt(hex.slice(5,7),16);glow(g,x,y,r,"rgb("+rr+","+gg+","+bb+")",a);}
+function stripes(g,x,y,w,h,step){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle="#c98d13";g.fillRect(x,y,w,h);g.strokeStyle="#151410";g.lineWidth=step*0.55;for(let i=-h;i<w+h;i+=step){g.beginPath();g.moveTo(x+i,y+h+2);g.lineTo(x+i+h+4,y-2);g.stroke();}g.restore();}
+function rivets(g,pts){for(const p of pts){g.fillStyle="#1c1c18";g.beginPath();g.arc(p[0],p[1],1.6,0,TAU);g.fill();g.fillStyle="rgba(255,255,255,0.35)";g.beginPath();g.arc(p[0]-0.5,p[1]-0.5,0.6,0,TAU);g.fill();}}
+function lvlPips(g,cx,cy,l){for(let i=0;i<l;i++){g.fillStyle=i<l?"#ffb000":"#333";g.fillRect(cx-l*3+i*6,cy,4,3);g.strokeStyle="rgba(0,0,0,0.5)";g.strokeRect(cx-l*3+i*6,cy,4,3);}}
+function flame(g,x,y,s,seed){const f=Math.sin(T*13+seed)*0.25+Math.sin(T*23+seed*2)*0.15;glowHex(g,x,y-4,14*s,"#ff7a1a",0.35);
+g.fillStyle="#ff6a00";g.beginPath();g.moveTo(x-4*s,y);g.quadraticCurveTo(x-5*s,y-7*s,x,y-(11+f*4)*s);g.quadraticCurveTo(x+5*s,y-7*s,x+4*s,y);g.closePath();g.fill();
+g.fillStyle="#ffb000";g.beginPath();g.moveTo(x-2.5*s,y);g.quadraticCurveTo(x-3*s,y-5*s,x,y-(7+f*3)*s);g.quadraticCurveTo(x+3*s,y-5*s,x+2.5*s,y);g.closePath();g.fill();
+g.fillStyle="#fff3a0";g.beginPath();g.ellipse(x,y-2.5*s,1.6*s,2.6*s,0,0,TAU);g.fill();}
+function trefoil(g,x,y,r){g.fillStyle="#151410";g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle="#ffb000";for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2;g.beginPath();g.moveTo(x,y);g.arc(x,y,r*0.85,a-0.5,a+0.5);g.closePath();g.fill();}g.fillStyle="#151410";g.beginPath();g.arc(x,y,r*0.3,0,TAU);g.fill();g.fillStyle="#ffb000";g.beginPath();g.arc(x,y,r*0.18,0,TAU);g.fill();}
+function capIcon(g,x,y,r){g.fillStyle="#8a5c10";g.beginPath();g.arc(x,y,r+1.5,0,TAU);g.fill();g.fillStyle="#ffb000";g.beginPath();for(let i=0;i<12;i++){const a=i*TAU/12;const rr=i%2?r:r*0.82;const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();g.fill();g.strokeStyle="#8a5c10";g.lineWidth=1;g.beginPath();g.arc(x,y,r*0.5,0,TAU);g.stroke();g.fillStyle="rgba(255,255,255,0.5)";g.beginPath();g.arc(x-r*0.3,y-r*0.3,r*0.2,0,TAU);g.fill();}
+function dropIcon(g,x,y,r){glowHex(g,x,y,r*2.2,"#8dff3f",0.4);g.fillStyle="#8dff3f";g.beginPath();g.moveTo(x,y-r*1.4);g.quadraticCurveTo(x+r,y-r*0.1,x+r*0.8,y+r*0.4);g.arc(x,y+r*0.35,r*0.82,0,Math.PI,false);g.quadraticCurveTo(x-r,y-r*0.1,x,y-r*1.4);g.fill();g.fillStyle="#d8ffb0";g.beginPath();g.arc(x-r*0.25,y+r*0.2,r*0.25,0,TAU);g.fill();}
+function drawScaffold(g,b,cx,cy){const s=b.size;isoBox(g,cx,cy,s*0.9,s*0.9,4,"#5c4a30","#42351f","#33291a");const p=facePts(cx,cy,s*0.85,s*0.85);const h=18+s*4;g.strokeStyle="#7a5c34";g.lineWidth=3;for(const k of["N","E","S","W"]){g.beginPath();g.moveTo(p[k].x,p[k].y);g.lineTo(p[k].x,p[k].y-h);g.stroke();}g.strokeStyle="#8a6a3c";g.lineWidth=2;g.beginPath();g.moveTo(p.W.x,p.W.y-h);g.lineTo(p.E.x,p.E.y-h*0.5);g.moveTo(p.N.x,p.N.y-h);g.lineTo(p.S.x,p.S.y-h*0.4);g.stroke();g.fillStyle="rgba(90,110,60,0.85)";g.beginPath();g.moveTo(p.N.x,p.N.y-h);g.lineTo(p.E.x,p.E.y-h);g.lineTo(cx,cy-h*0.35);g.closePath();g.fill();g.strokeStyle="#2c2c20";g.stroke();const prog=b.cDur?1-(b.cEnd-Date.now())/b.cDur:0;drawWorldBar(g,cx,cy-h-12,clamp(prog,0,1),"#ffb000");}
+function drawWorldBar(g,x,y,p,color){g.fillStyle="rgba(5,10,5,0.8)";g.fillRect(x-16,y,32,5);g.fillStyle=color;g.fillRect(x-15,y+1,30*clamp(p,0,1),3);g.strokeStyle="rgba(0,0,0,0.6)";g.strokeRect(x-16,y,32,5);}
+function drawBuilding(g,b,cx,cy){const d=BD[b.t],l=b.lvl,P0=tier(l),s=b.size;
+if(b.cEnd){drawScaffold(g,b,cx,cy);return;}
+const acc=b.enemy?"#ff5340":"#ffb000";
+switch(b.t){
+case"bunker":{const h=30+l*5;const p=isoBox(g,cx,cy,s*0.94,s*0.94,h,P0.a,P0.b,P0.c);
+stripes(g,p.W.x,p.W.y-6,p.S.x-p.W.x,6,10);
+g.fillStyle="#2c2c26";g.beginPath();g.ellipse((p.W.x+p.S.x)/2,(p.W.y+p.S.y)/2-h*0.45,13,15,0,0,TAU);g.fill();g.strokeStyle=P0.m;g.lineWidth=2.5;g.stroke();
+g.save();g.translate((p.W.x+p.S.x)/2,(p.W.y+p.S.y)/2-h*0.45);g.rotate(T*0.4);g.strokeStyle=P0.m;g.lineWidth=2;for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,0);g.lineTo(9,0);g.stroke();}g.restore();
+g.fillStyle="#1c1c18";g.beginPath();g.arc((p.W.x+p.S.x)/2,(p.W.y+p.S.y)/2-h*0.45,4,0,TAU);g.fill();
+const rx=cx+s*6,ry=cy-h-s*4;g.strokeStyle="#3a3a34";g.lineWidth=3;g.beginPath();g.moveTo(rx,ry+16);g.lineTo(rx,ry);g.stroke();
+g.save();g.translate(rx,ry);g.rotate(T*1.3);g.fillStyle=P0.m;g.beginPath();g.ellipse(6,0,10,4.5,0,0,TAU);g.fill();g.strokeStyle="#2c2c26";g.lineWidth=1;g.stroke();g.strokeStyle=acc;g.beginPath();g.moveTo(0,0);g.lineTo(14,0);g.stroke();g.restore();
+glowHex(g,rx,ry,10,"#49ff7a",0.25+0.1*Math.sin(T*3));
+for(let i=0;i<l;i++){g.fillStyle="#ffcf5e";g.fillRect(p.S.x-14+i*7,p.S.y-h*0.6,4,4);glowHex(g,p.S.x-12+i*7,p.S.y-h*0.6+2,5,"#ffb000",0.3);}
+if(l>=3){g.strokeStyle=P0.m;g.lineWidth=1.5;g.beginPath();g.moveTo(cx-s*8,cy-h-2);g.lineTo(cx-s*8,cy-h-20);g.stroke();g.fillStyle=Math.sin(T*5)>0?"#ff5340":"#5c1d16";g.beginPath();g.arc(cx-s*8,cy-h-20,2.2,0,TAU);g.fill();}
+if(b.enemy){g.strokeStyle="#5c1d16";g.lineWidth=2;g.beginPath();g.moveTo(cx+s*8,cy-h);g.lineTo(cx+s*8,cy-h-18);g.stroke();g.fillStyle="#ff5340";g.beginPath();g.moveTo(cx+s*8,cy-h-18);g.lineTo(cx+s*8+12,cy-h-14);g.lineTo(cx+s*8,cy-h-10);g.closePath();g.fill();}
+lvlPips(g,cx,cy+6,l);break;}
+case"cap":{const h=16+l*2;isoBox(g,cx,cy,s*0.9,s*0.9,h,P0.a,P0.b,P0.c);const ty=cy-h;
+const press=Math.abs(Math.sin(T*2.4+b.seed))*8;g.fillStyle="#3a3a34";g.fillRect(cx-12,ty-26,4,26);g.fillRect(cx+8,ty-26,4,26);g.fillStyle=P0.m;g.fillRect(cx-14,ty-28,28,5);
+g.fillStyle="#5c5c52";g.fillRect(cx-7,ty-20+press,14,8);g.strokeStyle="#2c2c26";g.strokeRect(cx-7,ty-20+press,14,8);
+g.fillStyle="#2c2c26";g.fillRect(cx-10,ty-4,20,4);capIcon(g,cx,ty-2,5);
+g.fillStyle="#4a4a42";g.fillRect(cx+s*10-4,ty-18,7,18);g.fillStyle="#33332c";g.fillRect(cx+s*10-5,ty-20,9,3);
+if(Math.sin(T*2.4+b.seed)>0.95)glowHex(g,cx,ty-6,12,"#ffb000",0.4);
+stripes(g,cx-s*HW*0.9,cy-4,s*HW*0.9,4,9);lvlPips(g,cx,cy+5,l);break;}
+case"sludge":{const h=18+l*3;const rx=s*13,ry=s*6.5;cyl(g,cx,cy,rx,ry,h,mixc(P0.b,"#2c4416",0.4),P0.a);
+g.fillStyle="rgba(141,255,63,0.85)";g.beginPath();g.ellipse(cx,cy-h,rx*0.78,ry*0.78,0,0,TAU);g.fill();
+glowHex(g,cx,cy-h,rx*1.4,"#8dff3f",0.3+0.12*Math.sin(T*2+b.seed));
+for(let i=0;i<3;i++){const ph=(T*0.5+i*0.37+b.seed)%1;const bx=cx+Math.sin(b.seed+i*2.1)*rx*0.45,by=cy-h+ry*0.4-ph*ry*0.8;g.fillStyle="rgba(216,255,176,"+(0.8*(1-ph))+")";g.beginPath();g.arc(bx,by,1.5+ph*2.5,0,TAU);g.fill();}
+g.strokeStyle="#3a3a34";g.lineWidth=4;g.beginPath();g.moveTo(cx+rx,cy-h*0.4);g.lineTo(cx+rx+10,cy-h*0.4);g.lineTo(cx+rx+10,cy+4);g.stroke();
+trefoil(g,cx-rx*0.5,cy-h*0.45,6);lvlPips(g,cx,cy+5,l);break;}
+case"treasury":{const h=22+l*3;const p=isoBox(g,cx,cy,s*0.92,s*0.92,h,P0.a,P0.b,P0.c);
+const dx=(p.W.x+p.S.x)/2,dy=(p.W.y+p.S.y)/2-h*0.5;g.fillStyle="#33332c";g.beginPath();g.ellipse(dx,dy,14,13,0,0,TAU);g.fill();g.strokeStyle="#ffb000";g.lineWidth=2;g.stroke();
+g.save();g.translate(dx,dy);g.rotate(T*0.25+b.seed);g.strokeStyle="#8a8a7c";g.lineWidth=2.4;for(let i=0;i<3;i++){g.rotate(TAU/3);g.beginPath();g.moveTo(0,0);g.lineTo(10,0);g.stroke();}g.restore();
+g.fillStyle="#ffb000";g.beginPath();g.arc(dx,dy,3,0,TAU);g.fill();
+rivets(g,[[p.W.x+5,p.W.y-5],[p.S.x-5,p.S.y-5],[p.W.x+5,p.W.y-h+5],[p.S.x-5,p.S.y-h+5]]);
+capIcon(g,cx+s*8,cy-h-6,6);if(l>=2)capIcon(g,cx+s*8-9,cy-h-3,5);if(l>=3)capIcon(g,cx+s*8+8,cy-h-3,5);
+stripes(g,p.S.x,p.S.y-5,p.E.x-p.S.x,5,9);lvlPips(g,cx,cy+5,l);break;}
+case"tank":{const h=26+l*4;const rx=s*13,ry=s*6.5;cyl(g,cx,cy,rx,ry,h,P0.b,P0.a);
+g.fillStyle="rgba(20,40,16,0.9)";g.fillRect(cx-rx,cy-h*0.72,rx*2,h*0.4);
+const lvlh=h*0.36*(0.55+0.1*Math.sin(T*0.7+b.seed));g.fillStyle="rgba(141,255,63,0.75)";g.fillRect(cx-rx+2,cy-h*0.34-lvlh+ h*0.02,rx*2-4,lvlh);
+glowHex(g,cx,cy-h*0.5,rx*1.2,"#8dff3f",0.22);
+for(let i=0;i<3;i++){const ph=(T*0.4+i*0.31+b.seed)%1;g.fillStyle="rgba(216,255,176,"+(0.7*(1-ph))+")";g.beginPath();g.arc(cx-rx*0.5+i*rx*0.5,cy-h*0.34-ph*h*0.32,1.5+ph*2,0,TAU);g.fill();}
+g.strokeStyle="#3a3a34";g.lineWidth=2;for(let i=1;i<3;i++){g.beginPath();g.ellipse(cx,cy-h*i/3,rx,ry,0,0,Math.PI,false);g.stroke();}
+trefoil(g,cx,cy-h-ry*0.4,6);stripes(g,cx-rx,cy-4,rx*2,4,9);lvlPips(g,cx,cy+5,l);break;}
+case"barracks":{const h=18+l*2;const p=isoBox(g,cx,cy,s*0.9,s*0.9,h,P0.a,P0.b,P0.c);
+g.fillStyle=mixc(P0.c,"#000000",0.2);g.beginPath();g.moveTo(p.N.x,p.N.y-h-8);g.lineTo(p.E.x,p.E.y-h);g.lineTo(p.S.x,p.S.y-h);g.lineTo(p.W.x,p.W.y-h);g.closePath();g.fill();g.strokeStyle="rgba(0,0,0,0.4)";g.stroke();
+const fx=cx-s*10,fy=cy-h-8;g.strokeStyle="#3a3a34";g.lineWidth=2;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx,fy-22);g.stroke();
+g.fillStyle=b.enemy?"#ff5340":"#49ff7a";g.beginPath();g.moveTo(fx,fy-22);g.quadraticCurveTo(fx+8,fy-20+Math.sin(T*4)*2,fx+15,fy-18+Math.sin(T*4+1)*2.5);g.lineTo(fx+14,fy-13+Math.sin(T*4+1)*2.5);g.quadraticCurveTo(fx+7,fy-15+Math.sin(T*4)*2,fx,fy-14);g.closePath();g.fill();
+g.fillStyle="#2c2c26";g.fillRect((p.W.x+p.S.x)/2-6,(p.W.y+p.S.y)/2-h*0.6,12,h*0.6);
+g.strokeStyle="#8a8a7c";g.lineWidth=1.6;for(let i=0;i<3;i++){g.beginPath();g.moveTo(p.S.x+6+i*5,p.S.y-4);g.lineTo(p.S.x+9+i*5,p.S.y-h+4);g.stroke();}
+for(let i=0;i<3;i++){g.fillStyle="#6e5a38";g.beginPath();g.ellipse(p.W.x+8+i*7,p.W.y-3-i*3,5,3,0.4,0,TAU);g.fill();g.strokeStyle="#3a3020";g.stroke();}
+lvlPips(g,cx,cy+5,l);break;}
+case"camp":{isoBox(g,cx,cy,s*0.95,s*0.95,4,mixc(P0.a,"#6e5a38",0.5),P0.b,P0.c);
+const tents=[[-s*9,-4],[s*7,-8],[0,6]];for(let i=0;i<Math.min(1+l,3);i++){const tx=cx+tents[i][0],ty=cy+tents[i][1]-4;g.fillStyle=mixc("#5c6b3c",P0.a,0.3);g.beginPath();g.moveTo(tx-13,ty);g.lineTo(tx,ty-15);g.lineTo(tx+13,ty);g.closePath();g.fill();g.strokeStyle="#2c2c20";g.stroke();g.fillStyle="#1c2216";g.beginPath();g.moveTo(tx-4,ty);g.lineTo(tx,ty-8);g.lineTo(tx+4,ty);g.closePath();g.fill();}
+flame(g,cx+s*10,cy+2,1,b.seed);
+g.fillStyle="#3a3020";g.beginPath();g.ellipse(cx+s*10,cy+3,7,3,0,0,TAU);g.fill();
+for(let i=0;i<4;i++){const px=cx-s*HW*0.9+i*s*HW*0.6;g.strokeStyle="#4a4034";g.lineWidth=2;g.beginPath();g.moveTo(px,cy+8);g.lineTo(px,cy+1);g.stroke();}
+lvlPips(g,cx,cy+9,l);break;}
+case"wall":{const grid=b.enemy?R.grid:G.grid;const nb=(i,j)=>{if(i<0||j<0||i>=GRID||j>=GRID)return false;const c=grid[j*GRID+i];return c&&c.t==="wall"&&!c.dead;};
+const h=12+l*2.5;const conN=nb(b.x,b.y-1),conE=nb(b.x+1,b.y),conS=nb(b.x,b.y+1),conW=nb(b.x-1,b.y);
+const any=conN||conE||conS||conW;
+if(!any){isoBox(g,cx,cy,0.7,0.7,h,P0.a,P0.b,P0.c);}
+else{isoBox(g,cx,cy,0.55,0.55,h+3,P0.a,P0.b,P0.c);
+if(conE)isoBox(g,cx+HW*0.32,cy+HH*0.32,0.62,0.3,h,mixc(P0.a,"#000000",0.08),P0.b,P0.c);
+if(conS)isoBox(g,cx-HW*0.32,cy+HH*0.32,0.3,0.62,h,mixc(P0.a,"#000000",0.08),P0.b,P0.c);
+if(conW)isoBox(g,cx-HW*0.32,cy-HH*0.32,0.62,0.3,h,mixc(P0.a,"#000000",0.15),P0.b,P0.c);
+if(conN)isoBox(g,cx+HW*0.32,cy-HH*0.32,0.3,0.62,h,mixc(P0.a,"#000000",0.15),P0.b,P0.c);}
+if(l>=2)stripes(g,cx-8,cy-h-2,16,3,7);
+if(l>=3){g.strokeStyle="#5c5c52";g.lineWidth=1.4;g.beginPath();g.moveTo(cx-6,cy-h-2);g.lineTo(cx-3,cy-h-7);g.moveTo(cx+2,cy-h-2);g.lineTo(cx+5,cy-h-7);g.stroke();}
+if(l>=4)glowHex(g,cx,cy-h,10,"#8dff3f",0.15);
+break;}
+case"turret":{const h=10+l*2;isoBox(g,cx,cy,s*0.85,s*0.85,h,P0.a,P0.b,P0.c);const ty=cy-h;
+cyl(g,cx,ty,10+l,5+l*0.5,7,P0.b,P0.m);
+const aim=b.aim;const dxs=Math.cos(aim)-Math.sin(aim),dys=(Math.cos(aim)+Math.sin(aim))*0.5;const len=Math.hypot(dxs,dys),ux=dxs/len,uy=dys/len;const rec=b.flash>0?3:0;
+g.strokeStyle="#2c2c26";g.lineWidth=4;for(const o of[-3,3]){g.beginPath();g.moveTo(cx+o*uy*0.7,ty-7-o*ux*0.3);g.lineTo(cx+ux*(16-rec)+o*uy*0.7,ty-7+uy*(16-rec)-o*ux*0.3);g.stroke();}
+g.strokeStyle=P0.m;g.lineWidth=2;for(const o of[-3,3]){g.beginPath();g.moveTo(cx+o*uy*0.7,ty-7-o*ux*0.3);g.lineTo(cx+ux*(15-rec)+o*uy*0.7,ty-7+uy*(15-rec)-o*ux*0.3);g.stroke();}
+if(b.flash>0){glowHex(g,cx+ux*18,ty-7+uy*18,10,"#ffcf5e",0.8);g.fillStyle="#fff3a0";g.beginPath();g.arc(cx+ux*18,ty-7+uy*18,3,0,TAU);g.fill();}
+g.fillStyle="#4a4034";g.fillRect(cx-14,ty-4,7,6);lvlPips(g,cx,cy+4,l);break;}
+case"laser":{const h=26+l*4;isoBox(g,cx,cy,s*0.7,s*0.7,6,P0.b,P0.c,mixc(P0.c,"#000000",0.2));
+g.fillStyle=P0.b;g.beginPath();g.moveTo(cx-8,cy-6);g.lineTo(cx-4,cy-h);g.lineTo(cx+4,cy-h);g.lineTo(cx+8,cy-6);g.closePath();g.fill();g.strokeStyle="rgba(0,0,0,0.4)";g.stroke();
+g.strokeStyle=P0.m;g.lineWidth=1.5;for(let i=1;i<4;i++){const yy=cy-6-(h-6)*i/4;const ww=8-4*i/4;g.beginPath();g.moveTo(cx-ww,yy);g.lineTo(cx+ww,yy);g.stroke();}
+const pulse=0.5+0.3*Math.sin(T*4+b.seed);glowHex(g,cx,cy-h-4,14+l*2,"#ff5340",pulse*0.5);
+g.fillStyle="#ff5340";g.beginPath();g.moveTo(cx,cy-h-11);g.lineTo(cx+5,cy-h-4);g.lineTo(cx,cy-h+2);g.lineTo(cx-5,cy-h-4);g.closePath();g.fill();g.fillStyle="#ffd0c8";g.beginPath();g.arc(cx,cy-h-4,2,0,TAU);g.fill();
+if(l>=3){g.strokeStyle="#ff5340";g.lineWidth=1;g.beginPath();g.ellipse(cx,cy-h-4,9,4,T*1.5,0,TAU);g.stroke();}
+lvlPips(g,cx,cy+4,l);break;}
+case"mortar":{const h=8+l*2;isoBox(g,cx,cy,s*0.9,s*0.9,h,P0.a,P0.b,P0.c);stripes(g,cx-s*HW*0.85,cy-4,s*HW*0.85,4,10);
+const rec=b.flash>0?4:0;g.save();g.translate(cx,cy-h+2+rec);g.rotate(-0.5);
+g.fillStyle="#3a3a34";g.beginPath();g.ellipse(0,-14,11+l,16+l*1.5,0,0,TAU);g.fill();g.strokeStyle="#1c1c18";g.lineWidth=2;g.stroke();
+g.fillStyle="#15150f";g.beginPath();g.ellipse(0,-24-l,9+l,5,0,0,TAU);g.fill();
+g.strokeStyle=P0.m;g.lineWidth=1.5;g.beginPath();g.ellipse(0,-24-l,9+l,5,0,0,TAU);g.stroke();
+if(b.cd<BD.mortar.rate*0.5){g.fillStyle="#8dff3f";g.beginPath();g.ellipse(0,-24-l,4,2.4,0,0,TAU);g.fill();glowHex(g,0,-24-l,7,"#8dff3f",0.5);}
+g.restore();g.fillStyle="#4a4034";g.fillRect(cx+s*10-5,cy-h-8,9,8);trefoil(g,cx+s*10-0.5,cy-h-4,4);
+lvlPips(g,cx,cy+5,l);break;}
+case"tesla":{if(!b.revealed||b.rise<1){const rise=b.rise;isoBox(g,cx,cy,s*0.8,s*0.8,3,"#3a3a34","#2c2c26","#22221c");rivets(g,[[cx-10,cy],[cx+10,cy],[cx,cy-5],[cx,cy+5]]);
+if(rise>0){const h=rise*(22+l*4);cyl(g,cx,cy,7,3.5,h,P0.b,P0.m);g.strokeStyle="#8dff3f";g.lineWidth=1.4;for(let i=1;i<4;i++){g.beginPath();g.ellipse(cx,cy-h*i/4,8,4,0,0,TAU);g.stroke();}}
+else{glowHex(g,cx,cy,8,"#8dff3f",0.08+0.05*Math.sin(T*2+b.seed));}break;}
+const h=22+l*4;cyl(g,cx,cy,7,3.5,h,P0.b,P0.m);
+g.strokeStyle="#c9a06a";g.lineWidth=2;for(let i=1;i<5;i++){g.beginPath();g.ellipse(cx,cy-h*i/5,8,4,0,0,TAU);g.stroke();}
+g.fillStyle=P0.m;g.beginPath();g.ellipse(cx,cy-h-3,10,5,0,0,TAU);g.fill();g.strokeStyle="#2c2c26";g.stroke();
+glowHex(g,cx,cy-h-4,14,"#8dff3f",0.4+0.2*Math.sin(T*8+b.seed));
+if(Math.sin(T*9+b.seed)>0.6){g.strokeStyle="#d8ffb0";g.lineWidth=1.2;g.beginPath();let px=cx,py=cy-h-4;g.moveTo(px,py);for(let i=0;i<3;i++){px+=rnd(-8,8);py+=rnd(-6,2);g.lineTo(px,py);}g.stroke();}
+lvlPips(g,cx,cy+4,l);break;}
+}
+if(b.uEnd){const prog=b.uDur?1-(b.uEnd-Date.now())/b.uDur:0;drawWorldBar(g,cx,cy-bHeight(b)-16,clamp(prog,0,1),"#49ff7a");g.save();g.translate(cx+14,cy-bHeight(b)-24);g.rotate(Math.sin(T*6)*0.4);g.fillStyle="#c9a06a";g.fillRect(-1.5,-2,3,9);g.fillStyle="#8a8a7c";g.fillRect(-5,-6,10,5);g.restore();}
+if(b.flash>0){glowHex(g,cx,cy-bHeight(b)*0.5,b.size*14+8,"#ffffff",Math.min(0.55,b.flash*4));}
+if(b.enemy&&b.hp<b.maxHp){drawWorldBar(g,cx,cy-bHeight(b)-10,b.hp/b.maxHp,b.hp/b.maxHp>0.4?"#49ff7a":"#ff5340");}}
+function bHeight(b){const l=b.lvl;switch(b.t){case"bunker":return 30+l*5+14;case"laser":return 26+l*4+10;case"tank":return 26+l*4;case"tesla":return b.revealed?22+l*4:4;case"wall":return 12+l*2.5;case"camp":return 16;case"mortar":return 34;case"treasury":return 22+l*3;default:return 24;}}
+function drawUnit(g,u,x,y){const d=UD[u.type];const bob=u.moving?Math.abs(Math.sin(T*10+u.seed))*2.4:Math.sin(T*2+u.seed)*0.7;const fly=d.fly?22+Math.sin(T*3+u.seed)*2.5:0;const sc=u.spawn!==undefined?clamp(1-u.spawn*3,0.2,1):1;
+g.save();g.translate(x,y);g.scale(sc,sc);
+g.fillStyle="rgba(0,0,0,0.35)";g.beginPath();g.ellipse(0,1,d.fly?8:6,d.fly?3.5:2.6,0,0,TAU);g.fill();
+g.translate(0,-fly-bob);const dir=u.dir||1;g.scale(dir,1);const atk=u.atk>0?u.atk*6:0;
+switch(u.type){
+case"raider":{g.strokeStyle="#3a3020";g.lineWidth=2.4;g.beginPath();g.moveTo(-2,0);g.lineTo(-2,-5);g.moveTo(2,0);g.lineTo(2,-5);g.stroke();
+g.fillStyle="#8a6a44";g.beginPath();g.ellipse(0,-9,4.5,5.5,0,0,TAU);g.fill();g.fillStyle="#c9a06a";g.beginPath();g.arc(0,-16,3.4,0,TAU);g.fill();
+g.fillStyle="#ff5340";g.beginPath();g.moveTo(-1,-19.5);g.lineTo(0,-23);g.lineTo(1,-19.5);g.closePath();g.fill();
+g.strokeStyle="#5c5c52";g.lineWidth=2;g.beginPath();g.moveTo(2,-11);g.lineTo(10+atk,-13);g.stroke();g.strokeStyle="#3a3020";g.lineWidth=1;g.beginPath();g.moveTo(6,-12);g.lineTo(6,-9);g.stroke();break;}
+case"trooper":{g.strokeStyle="#2c3a6b";g.lineWidth=2.6;g.beginPath();g.moveTo(-2,0);g.lineTo(-2,-5);g.moveTo(2,0);g.lineTo(2,-5);g.stroke();
+g.fillStyle="#3f6bd9";g.beginPath();g.ellipse(0,-9,4.6,5.6,0,0,TAU);g.fill();g.fillStyle="#ffcf5e";g.fillRect(-1,-13,2,7);
+g.fillStyle="#c9a06a";g.beginPath();g.arc(0,-16,3.2,0,TAU);g.fill();g.fillStyle="#4a5a8c";g.beginPath();g.arc(0,-17,3.6,Math.PI,0);g.fill();
+g.strokeStyle="#2c2c26";g.lineWidth=2.2;g.beginPath();g.moveTo(2,-10);g.lineTo(11+atk,-11);g.stroke();g.fillStyle="#2c2c26";g.fillRect(4,-9,3,3);break;}
+case"brute":{g.strokeStyle="#4a5a34";g.lineWidth=4;g.beginPath();g.moveTo(-4,0);g.lineTo(-4,-6);g.moveTo(4,0);g.lineTo(4,-6);g.stroke();
+g.fillStyle="#6fae4a";g.beginPath();g.ellipse(0,-12,8,8.5,0,0,TAU);g.fill();g.fillStyle="#5a9440";g.beginPath();g.ellipse(-6,-11,3.4,5,0.3,0,TAU);g.fill();
+g.fillStyle="#6fae4a";g.beginPath();g.arc(1,-21,4,0,TAU);g.fill();g.fillStyle="#1c1c18";g.fillRect(-1,-22.5,2,1.5);g.fillRect(2.5,-22.5,2,1.5);
+g.fillStyle="#5a9440";g.beginPath();g.ellipse(7+atk,-9,3.5,4.5,0,0,TAU);g.fill();
+g.strokeStyle="#3a3020";g.lineWidth=2;g.beginPath();g.moveTo(-8,-14);g.lineTo(-12,-20);g.stroke();g.fillStyle="#5c5c52";g.fillRect(-14,-24,5,6);break;}
+case"sapper":{g.strokeStyle="#8a8a7c";g.lineWidth=2;g.beginPath();g.moveTo(-3,0);g.lineTo(-3,-5);g.moveTo(3,0);g.lineTo(3,-5);g.stroke();
+g.fillStyle="#b9c2cc";g.fillRect(-4.5,-14,9,9);g.strokeStyle="#4c5560";g.strokeRect(-4.5,-14,9,9);
+g.fillStyle="#8d99a6";g.beginPath();g.arc(0,-15,4.5,Math.PI,0);g.fill();
+g.fillStyle=Math.sin(T*8+u.seed)>0?"#41d9ff":"#1d5a6b";g.beginPath();g.arc(1.5,-16,1.6,0,TAU);g.fill();
+g.fillStyle="#ff5340";g.beginPath();g.arc(0,-9,2,0,TAU);g.fill();glowHex(g,0,-9,5,"#ff5340",0.4+0.3*Math.sin(T*10));
+g.strokeStyle="#8a8a7c";g.lineWidth=1.6;g.beginPath();g.moveTo(4.5,-11);g.lineTo(8,-13);g.moveTo(-4.5,-11);g.lineTo(-8,-13);g.stroke();break;}
+case"paladin":{g.strokeStyle="#5d6b7a";g.lineWidth=4.4;g.beginPath();g.moveTo(-3.4,0);g.lineTo(-3.4,-6);g.moveTo(3.4,0);g.lineTo(3.4,-6);g.stroke();
+g.fillStyle="#9aa8b8";g.beginPath();g.ellipse(0,-11,7,7.6,0,0,TAU);g.fill();g.strokeStyle="#4c5560";g.lineWidth=1.4;g.stroke();
+g.fillStyle="#8d99a6";g.beginPath();g.ellipse(-6.5,-14,3,3.6,0,0,TAU);g.fill();g.beginPath();g.ellipse(6.5,-14,3,3.6,0,0,TAU);g.fill();
+g.fillStyle="#aab6c2";g.beginPath();g.arc(0,-19,4,0,TAU);g.fill();g.fillStyle="#8dff3f";g.fillRect(-2.4,-20,4.8,1.8);glowHex(g,0,-19,6,"#8dff3f",0.35);
+g.fillStyle="#5d6b7a";g.fillRect(3,-13,10+atk,3.4);g.fillStyle="#8dff3f";g.beginPath();g.arc(13+atk,-11.3,1.8,0,TAU);g.fill();break;}
+case"drone":{g.fillStyle="#8d99a6";g.beginPath();g.ellipse(0,-8,7,4.4,0,0,TAU);g.fill();g.strokeStyle="#4c5560";g.stroke();
+g.fillStyle="#5d6b7a";g.beginPath();g.ellipse(4,-9,3,2.4,0,0,TAU);g.fill();g.fillStyle="#8dff3f";g.beginPath();g.arc(5.4,-9.4,1.1,0,TAU);g.fill();
+g.strokeStyle="rgba(200,210,220,0.7)";g.lineWidth=1.6;const ra=T*30+u.seed;g.beginPath();g.ellipse(0,-14,11*Math.abs(Math.cos(ra)),2.4,0,0,TAU);g.stroke();
+g.strokeStyle="#4c5560";g.lineWidth=1.6;g.beginPath();g.moveTo(0,-11);g.lineTo(0,-14);g.stroke();
+g.strokeStyle="#3a3a34";g.lineWidth=1.4;g.beginPath();g.moveTo(-4,-4);g.lineTo(-4,-1);g.moveTo(4,-4);g.lineTo(4,-1);g.stroke();
+g.fillStyle="#ff5340";g.fillRect(-7,-7,3,2);glowHex(g,-6,-6,4,"#ff5340",0.3);break;}
+}
+if(u.flash>0){g.globalCompositeOperation="lighter";glowHex(g,0,-10,12,"#ffffff",Math.min(0.7,u.flash*5));g.globalCompositeOperation="source-over";}
+g.restore();
+if(u.hp<u.maxHp&&!u.icon){const p=u.hp/u.maxHp;g.fillStyle="rgba(5,10,5,0.8)";g.fillRect(x-11,y-fly-28,22,4);g.fillStyle=p>0.4?"#49ff7a":"#ff5340";g.fillRect(x-10,y-fly-27,20*p,2);}}
+function makeIcons(){for(const tp of BTYPES){const c=document.createElement("canvas");c.width=96;c.height=96;const g=c.getContext("2d");const s=BD[tp].size;const sc=Math.min(1,66/(s*TW*0.72));g.translate(48,62+s*3);g.scale(sc,sc);const mock=makeBuilding(tp,0,0,tp==="bunker"?2:2);mock.cEnd=0;drawBuilding(g,mock,0,0);ICONS["b_"+tp]=c.toDataURL();}
+for(const u of UTYPES){const c=document.createElement("canvas");c.width=96;c.height=96;const g=c.getContext("2d");g.translate(48,72);g.scale(2.6,2.6);drawUnit(g,{type:u,seed:1,dir:1,atk:0,flash:0,hp:1,maxHp:1,moving:false,icon:true},0,0);ICONS["u_"+u]=c.toDataURL();}
+const em=document.getElementById("emblem"),eg=em.getContext("2d");eg.translate(100,100);eg.strokeStyle="#49ff7a";eg.lineWidth=5;eg.beginPath();eg.arc(0,0,84,0,TAU);eg.stroke();eg.lineWidth=2;eg.beginPath();eg.arc(0,0,74,0,TAU);eg.stroke();
+for(let i=0;i<12;i++){const a=i*TAU/12;eg.fillStyle="#2c4a2c";eg.beginPath();eg.arc(Math.cos(a)*79,Math.sin(a)*79,3,0,TAU);eg.fill();}
+eg.fillStyle="#49ff7a";for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2;eg.beginPath();eg.moveTo(0,0);eg.arc(0,0,56,a-0.52,a+0.52);eg.closePath();eg.fill();}
+eg.fillStyle="#0e150c";eg.beginPath();eg.arc(0,0,20,0,TAU);eg.fill();eg.fillStyle="#49ff7a";eg.beginPath();eg.arc(0,0,11,0,TAU);eg.fill();
+eg.strokeStyle="#ffb000";eg.lineWidth=3;eg.beginPath();eg.arc(0,0,64,0.4,1.2);eg.stroke();eg.beginPath();eg.arc(0,0,64,Math.PI+0.4,Math.PI+1.2);eg.stroke();}
+function addPart(p){if(parts.length>700)parts.shift();parts.push(p);}
+function burst(wx,wy,n,color,spd,kind){for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(spd*0.3,spd);addPart({kind:kind||"spark",x:wx,y:wy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*0.6-rnd(10,40),life:rnd(0.3,0.7),max:0.7,size:rnd(1.5,3.5),color});}}
+function smoke(wx,wy,n,big){for(let i=0;i<n;i++)addPart({kind:"smoke",x:wx+rnd(-6,6),y:wy+rnd(-4,2),vx:rnd(-8,8),vy:rnd(-30,-12),life:rnd(0.8,1.6),max:1.6,size:rnd(4,big?14:8),color:"#4a4038"});}
+function explodeAt(wx,wy,r,big){burst(wx,wy,big?26:12,"#ffcf5e",big?160:100);burst(wx,wy,big?14:6,"#ff6a00",big?120:70);smoke(wx,wy,big?10:5,big);addPart({kind:"ring",x:wx,y:wy,life:0.4,max:0.4,size:r*2,color:"#ffcf5e"});addPart({kind:"flash",x:wx,y:wy,life:0.12,max:0.12,size:r,color:"#fff3a0"});shake=Math.min(14,shake+(big?9:3));}
+function textPart(wx,wy,str,color){addPart({kind:"text",x:wx,y:wy,vx:0,vy:-26,life:1.1,max:1.1,size:12,color,str});}
+function jagged(x1,y1,x2,y2){const pts=[[x1,y1]];const n=6;for(let i=1;i<n;i++){const tt=i/n;pts.push([lerp(x1,x2,tt)+rnd(-7,7),lerp(y1,y2,tt)+rnd(-7,7)]);}pts.push([x2,y2]);return pts;}
+function updateFx(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue;}if(p.vx!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt;}if(p.kind==="spark")p.vy+=160*dt;if(p.kind==="smoke"){p.vy*=0.98;p.size+=dt*6;}}
+for(let i=bolts.length-1;i>=0;i--){bolts[i].t-=dt;if(bolts[i].t<=0)bolts.splice(i,1);}
+for(let i=shrooms.length-1;i>=0;i--){shrooms[i].t+=dt;if(shrooms[i].t>1.9)shrooms.splice(i,1);}
+shake=Math.max(0,shake-dt*22);}
+function drawFx(g){for(const b of bolts){const a=b.t/b.max;g.strokeStyle="rgba(216,255,176,"+a+")";g.lineWidth=2.4;g.shadowColor="#8dff3f";g.shadowBlur=8;g.beginPath();g.moveTo(b.pts[0][0],b.pts[0][1]);for(let i=1;i<b.pts.length;i++)g.lineTo(b.pts[i][0],b.pts[i][1]);g.stroke();g.shadowBlur=0;g.strokeStyle="rgba(141,255,63,"+a*0.5+")";g.lineWidth=5;g.stroke();}
+for(const p of parts){const a=clamp(p.life/p.max,0,1);
+if(p.kind==="spark"){g.strokeStyle=p.color;g.globalAlpha=a;g.lineWidth=p.size*0.7;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*0.03,p.y-p.vy*0.03);g.stroke();}
+else if(p.kind==="smoke"){g.globalAlpha=a*0.4;g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,p.size,0,TAU);g.fill();}
+else if(p.kind==="dust"){g.globalAlpha=a*0.5;g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,p.size,0,TAU);g.fill();}
+else if(p.kind==="ring"){g.globalAlpha=a;g.strokeStyle=p.color;g.lineWidth=2.5;const r=p.size*(1-a)+4;g.beginPath();g.ellipse(p.x,p.y,r,r*0.55,0,0,TAU);g.stroke();}
+else if(p.kind==="flash"){g.globalAlpha=a;glowHex(g,p.x,p.y,p.size*2,p.color,0.8);}
+else if(p.kind==="tracer"){g.globalAlpha=a;g.strokeStyle=p.color;g.lineWidth=1.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x2,p.y2);g.stroke();g.lineWidth=3.5;g.globalAlpha=a*0.3;g.stroke();}
+else if(p.kind==="text"){g.globalAlpha=a;g.font="bold 12px 'Courier New',monospace";g.textAlign="center";g.fillStyle="rgba(0,0,0,0.7)";g.fillText(p.str,p.x+1,p.y+1);g.fillStyle=p.color;g.fillText(p.str,p.x,p.y);}
+g.globalAlpha=1;}
+for(const s of shrooms){const tt=s.t,r=s.r;const grow=clamp(tt/0.5,0,1),fade=tt>1.2?1-(tt-1.2)/0.7:1;const h=r*2.2*grow;
+g.globalAlpha=fade*0.9;g.fillStyle="#5a4a34";g.beginPath();g.moveTo(s.x-r*0.16*(1+tt*0.3),s.y);g.quadraticCurveTo(s.x-r*0.1,s.y-h*0.5,s.x-r*0.22*grow,s.y-h);g.lineTo(s.x+r*0.22*grow,s.y-h);g.quadraticCurveTo(s.x+r*0.1,s.y-h*0.5,s.x+r*0.16*(1+tt*0.3),s.y);g.closePath();g.fill();
+glowHex(g,s.x,s.y-h,r*1.4*grow,"#8dff3f",0.5*fade);
+const capR=r*grow*(1+tt*0.25);g.fillStyle="#6e5a38";g.beginPath();g.ellipse(s.x,s.y-h,capR,capR*0.55,0,0,TAU);g.fill();
+g.fillStyle="#8a7448";g.beginPath();g.ellipse(s.x-capR*0.3,s.y-h-capR*0.15,capR*0.55,capR*0.3,0,0,TAU);g.fill();g.beginPath();g.ellipse(s.x+capR*0.35,s.y-h-capR*0.1,capR*0.5,capR*0.28,0,0,TAU);g.fill();
+glowHex(g,s.x,s.y-h*0.7,r*0.8,"#ff7a1a",0.55*fade*(1-grow*0.4));
+g.fillStyle="rgba(141,255,63,"+0.5*fade+")";g.beginPath();g.ellipse(s.x,s.y-h*0.55,r*0.2,r*0.3,0,0,TAU);g.fill();
+g.globalAlpha=1;}}
+function drawProjs(g){for(const p of projs){const tt=p.t/p.dur;const x=lerp(p.sx,p.tx,tt),yBase=lerp(p.sy,p.ty,tt);
+if(p.kind==="nuke"){const arc=Math.sin(tt*Math.PI)*p.dist*9;const y=yBase-arc;g.save();g.translate(x,y);g.rotate(tt*6);g.fillStyle="#5c5c52";g.beginPath();g.ellipse(0,0,4,6.5,0,0,TAU);g.fill();g.fillStyle="#8dff3f";g.beginPath();g.arc(0,-5,2.4,0,TAU);g.fill();g.strokeStyle="#3a3a34";g.lineWidth=1.4;g.beginPath();g.moveTo(-3,5);g.lineTo(-5,8);g.moveTo(3,5);g.lineTo(5,8);g.stroke();g.restore();glowHex(g,x,y,8,"#8dff3f",0.3);g.fillStyle="rgba(0,0,0,0.25)";g.beginPath();g.ellipse(x,yBase,4,2,0,0,TAU);g.fill();}
+else{const y=yBase-14;glowHex(g,x,y,9,p.kind==="plasma"?"#8dff3f":"#41d9ff",0.6);g.fillStyle=p.kind==="plasma"?"#d8ffb0":"#cff4ff";g.beginPath();g.arc(x,y,3,0,TAU);g.fill();addPart({kind:"spark",x,y,vx:rnd(-10,10),vy:rnd(-10,10),life:0.15,max:0.15,size:1.5,color:p.kind==="plasma"?"#8dff3f":"#41d9ff"});}}}
+function astar(sx,sy,goals,grid){const key=(x,y)=>y*GRID+x;if(goals.has(key(sx,sy)))return[];
+const glist=[];goals.forEach(k=>glist.push({x:k%GRID,y:Math.floor(k/GRID)}));
+let cx=0,cy=0;for(const gp of glist){cx+=gp.x;cy+=gp.y;}cx/=glist.length;cy/=glist.length;
+const H=(x,y)=>{const dx=Math.abs(x-cx),dy=Math.abs(y-cy);return Math.max(dx,dy)+0.41*Math.min(dx,dy);};
+const open=[{x:sx,y:sy,g:0,f:H(sx,sy),p:null}];const best=new Map([[key(sx,sy),0]]);let iter=0;
+const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+while(open.length&&iter++<2600){let bi=0;for(let i=1;i<open.length;i++)if(open[i].f<open[bi].f)bi=i;const n=open.splice(bi,1)[0];
+if(goals.has(key(n.x,n.y))){const path=[];let c=n;while(c.p){path.push({x:c.x,y:c.y});c=c.p;}return path.reverse();}
+for(const dd of dirs){const nx=n.x+dd[0],ny=n.y+dd[1];if(nx<0||ny<0||nx>=GRID||ny>=GRID)continue;
+const k=key(nx,ny),cell=grid[k],isGoal=goals.has(k);
+const pass=!cell||cell.t==="wall"||isGoal;if(!pass)continue;
+const diag=dd[0]!==0&&dd[1]!==0;
+if(diag){const c1=grid[key(n.x+dd[0],n.y)],c2=grid[key(n.x,n.y+dd[1])];const ok1=!c1||c1.t==="wall"||goals.has(key(n.x+dd[0],n.y));const ok2=!c2||c2.t==="wall"||goals.has(key(n.x,n.y+dd[1]));if(!ok1||!ok2)continue;}
+const step=(diag?1.414:1)*(cell&&cell.t==="wall"?6+cell.maxHp/400:1);
+const ng=n.g+step;if(best.has(k)&&best.get(k)<=ng)continue;best.set(k,ng);open.push({x:nx,y:ny,g:ng,f:ng+H(nx,ny),p:n});}}
+return null;}
+function goalsOf(b){const s=new Set();for(let j=b.y;j<b.y+b.size;j++)for(let i=b.x;i<b.x+b.size;i++)s.add(j*GRID+i);return s;}
+function distToRect(u,b){const dx=Math.max(b.x-u.x,0,u.x-(b.x+b.size));const dy=Math.max(b.y-u.y,0,u.y-(b.y+b.size));return Math.hypot(dx,dy);}
+function rectCenter(b){return{x:b.x+b.size/2,y:b.y+b.size/2};}
+function nearestBuilding(u,pred){let best=null,bd=1e9;for(const b of R.buildings){if(b.dead||!pred(b))continue;const dd=distToRect(u,b);if(dd<bd){bd=dd;best=b;}}return best;}
+function acquireTarget(u){const d=UD[u.type];let b=null;
+if(d.target==="wall"){b=nearestBuilding(u,x=>x.t==="wall");if(!b)b=nearestBuilding(u,x=>x.t!=="wall");}
+else if(d.target==="def"){b=nearestBuilding(u,x=>BD[x.t].def);if(!b)b=nearestBuilding(u,x=>x.t!=="wall");}
+else b=nearestBuilding(u,x=>x.t!=="wall");
+if(!b)b=nearestBuilding(u,()=>true);
+u.target=b;u.path=null;u.pi=0;u.navV=-1;}
+function unitHit(u,b,dmg){if(b.dead)return;const real=Math.min(dmg,b.hp);stealLoot(b,real);b.hp-=dmg;b.flash=0.14;
+if(b.hp<=0)destroyBuilding(b);}
+function stealLoot(b,dmg){if(!R||b.dead)return;const frac=dmg/b.maxHp;let sc=b.lootC*frac,ss=b.lootS*frac;sc=Math.min(sc,b.lootC);ss=Math.min(ss,b.lootS);b.lootC-=sc;b.lootS-=ss;R.gained.caps+=sc;R.gained.sludge+=ss;
+b.lootTick-=1;if((sc>2||ss>2)&&b.lootTick<=0){b.lootTick=8;const c=bCenter(b);if(sc>2)textPart(c.x,c.y-bHeight(b)-8,"+"+Math.floor(sc),"#ffcf5e");else textPart(c.x,c.y-bHeight(b)-8,"+"+Math.floor(ss),"#8dff3f");}}
+function destroyBuilding(b){if(b.dead)return;stealLoot(b,b.maxHp);b.dead=true;b.hp=0;const c=bCenter(b);
+for(let j=b.y;j<b.y+b.size;j++)for(let i=b.x;i<b.x+b.size;i++)if(R.grid[j*GRID+i]===b)R.grid[j*GRID+i]=null;
+navVersion++;
+explodeAt(c.x,c.y,b.size*10,b.size>=3);S.explode();
+if(b.t!=="wall"){R.destroyed++;stampCrater(raidGround,c.x,c.y,b.size*9);
+if(b.t==="treasury"||b.t==="bunker"){burst(c.x,c.y-10,14,"#ffb000",120);}
+if(b.t==="tank"||b.t==="sludge"){burst(c.x,c.y-10,14,"#8dff3f",120);shrooms.push({x:c.x,y:c.y,t:0,r:16});}
+if(b.t==="bunker"){R.bunkerDown=true;toast(t("bunkerDown"),"gold");S.nuke();shrooms.push({x:c.x,y:c.y,t:0,r:30});shake=14;}
+updateStars();
+if(R.destroyed>=R.total&&!R.over){toast(t("wiped"),"gold",4000);endBattle();}}
+refreshBattleHud();}
+function updateStars(){const pct=R.total?R.destroyed/R.total*100:0;const s1=pct>=50,s2=R.bunkerDown,s3=pct>=100;
+const ns=(s1?1:0)+(s2?1:0)+(s3?1:0);
+if(ns>R.stars){if(ns>R.stars)toast(t("starGot"),"gold");S.star();R.stars=ns;}
+R.s1=s1;R.s2=s2;R.s3=s3;}
+function damageUnit(u,dmg){if(u.dead)return;const d=UD[u.type];u.hp-=dmg*(1-(d.armor||0));u.flash=0.14;
+if(u.hp<=0){u.dead=true;R.lost++;const sx=isoX(u.x,u.y),sy=isoY(u.x,u.y);burst(sx,sy-10,10,d.col,90);smoke(sx,sy-6,3);if(d.fly)explodeAt(sx,sy,10,false);}}
+function unitAttack(u,b){const d=UD[u.type];u.atk=0.22;const sx=isoX(u.x,u.y),sy=isoY(u.x,u.y)-(d.fly?22:10);const c=bCenter(b);const tx=c.x,ty=c.y-bHeight(b)*0.5;
+if(u.type==="sapper"){u.dead=true;R.lost++;explodeAt(sx,sy,26,true);S.explode();
+for(const bb of R.buildings){if(bb.dead)continue;const dd=distToRect(u,bb);if(dd<=d.splash){const mult=bb.t==="wall"?d.wallMult:1;unitHit(u,bb,d.bomb*mult);}}
+return;}
+const dmg=d.dps*0.9;
+if(d.range>1.6){const col=u.type==="paladin"?"#8dff3f":u.type==="drone"?"#41d9ff":"#ffcf5e";
+addPart({kind:"tracer",x:sx,y:sy,x2:tx,y2:ty,life:0.09,max:0.09,color:col});addPart({kind:"flash",x:sx,y:sy,life:0.06,max:0.06,size:5,color:col});
+if(u.type==="paladin"||u.type==="drone"){projs.push({kind:u.type==="paladin"?"plasma":"rocket",sx,sy,tx,ty,t:0,dur:0.14,dmg,target:b,side:"atk"});S.plasma();}
+else{unitHit(u,b,dmg);S.gun();}}
+else{unitHit(u,b,dmg);burst(tx,ty,4,"#c9a06a",60,"dust");if(thr("melee",150))S.thud();}}
+function updateUnits(dt){for(const u of R.units){if(u.dead)continue;const d=UD[u.type];
+u.cd-=dt;u.atk=Math.max(0,u.atk-dt);u.flash=Math.max(0,u.flash-dt);u.spawn=Math.max(0,(u.spawn||0)-dt);u.retarget-=dt;
+if(!u.target||u.target.dead||u.retarget<=0){acquireTarget(u);u.retarget=rnd(0.8,1.4);}
+if(!u.target)continue;
+const dd=distToRect(u,u.target);
+if(dd<=d.range+0.12){u.moving=false;if(u.cd<=0){u.cd=0.9;unitAttack(u,u.target);}continue;}
+let tx,ty;
+if(d.fly){const c=rectCenter(u.target);tx=c.x;ty=c.y;}
+else{if(!u.path||u.navV!==navVersion){const goals=goalsOf(u.target);u.path=astar(Math.floor(u.x),Math.floor(u.y),goals,R.grid);u.pi=0;u.navV=navVersion;if(!u.path){u.target=nearestBuilding(u,()=>true);u.retarget=1.5;continue;}}
+if(u.pi<u.path.length){const wp=u.path[u.pi];const cell=R.grid[wp.y*GRID+wp.x];
+if(cell&&!cell.dead&&cell!==u.target){const bd=distToRect(u,cell);if(bd<=d.range+0.12){u.moving=false;if(u.cd<=0){u.cd=0.9;unitAttack(u,cell);}continue;}
+tx=cell.x+cell.size/2;ty=cell.y+cell.size/2;}
+else{tx=wp.x+0.5;ty=wp.y+0.5;if(dist(u.x,u.y,tx,ty)<0.22){u.pi++;continue;}}}
+else{const c=rectCenter(u.target);tx=c.x;ty=c.y;}}
+const dx=tx-u.x,dy=ty-u.y,len=Math.hypot(dx,dy)||1;const step=Math.min(d.speed*dt,len);
+u.x+=dx/len*step;u.y+=dy/len*step;u.moving=true;const sdx=dx-dy;if(Math.abs(sdx)>0.05)u.dir=sdx>0?1:-1;}
+R.units=R.units.filter(u=>!u.dead);}
+function updateDefenses(dt){for(const b of R.buildings){if(b.dead)continue;const d=BD[b.t];if(!d.def)continue;
+b.flash=Math.max(0,b.flash-dt);b.cd-=dt;const c=rectCenter(b);const rng=d.range[b.lvl-1];
+let target=null,bd=1e9;
+for(const u of R.units){if(u.dead)continue;const ud=UD[u.type];if(!d.air&&ud.fly)continue;const dd=dist(c.x,c.y,u.x,u.y);if(dd<=rng&&dd<bd){if(b.t==="mortar"&&dd<d.min)continue;bd=dd;target=u;}}
+if(b.t==="tesla"){if(!b.revealed){if(target){b.revealed=true;S.pop();burst(isoX(c.x,c.y),isoY(c.x,c.y),8,"#8dff3f",80);}else continue;}
+if(b.rise<1){b.rise=Math.min(1,b.rise+dt*2.5);continue;}}
+if(b.t==="laser"){if(target){b.beamT=target;const sx=isoX(c.x,c.y),sy=isoY(c.x,c.y)-bHeight(b)+4;const ux=isoX(target.x,target.y),uy=isoY(target.x,target.y)-(UD[target.type].fly?22:10);
+b.beam={x1:sx,y1:sy,x2:ux,y2:uy};damageUnit(target,d.dps[b.lvl-1]*dt);S.laser();
+if(Math.random()<dt*20)burst(ux,uy,1,"#ff5340",50);}
+else{b.beamT=null;b.beam=null;}continue;}
+if(!target){if(b.t==="turret")b.aim+=dt*0.5;continue;}
+b.aim=Math.atan2(target.y-c.y,target.x-c.x);
+if(b.cd>0)continue;
+if(b.t==="turret"){b.cd=d.rate;b.flash=0.07;const sx=isoX(c.x,c.y),sy=isoY(c.x,c.y)-bHeight(b)+8;const ux=isoX(target.x,target.y),uy=isoY(target.x,target.y)-(UD[target.type].fly?22:10);
+addPart({kind:"tracer",x:sx,y:sy,x2:ux,y2:uy,life:0.07,max:0.07,color:"#ffcf5e"});damageUnit(target,d.dps[b.lvl-1]*d.rate);S.gun();}
+else if(b.t==="mortar"){b.cd=d.rate;b.flash=0.2;const sx=isoX(c.x,c.y),sy=isoY(c.x,c.y)-20;
+const lead=bd/7*0.7;const tx=clamp(target.x+(target.moving?(target.lvx||0)*lead:0),0,GRID),ty=clamp(target.y+(target.moving?(target.lvy||0)*lead:0),0,GRID);
+const ux=isoX(tx,ty),uy=isoY(tx,ty);
+projs.push({kind:"nuke",sx,sy,tx:ux,ty:uy,gx:tx,gy:ty,t:0,dur:Math.max(0.5,bd/7),dmg:d.dmg[b.lvl-1],splash:d.splash,side:"def",dist:bd});S.mortarFire();}
+else if(b.t==="tesla"){b.cd=d.rate;let chain=[target];let prev=target;
+for(let i=1;i<d.chain;i++){let nb=null,nd=1e9;for(const u of R.units){if(u.dead||chain.includes(u))continue;const dd=dist(prev.x,prev.y,u.x,u.y);if(dd<3.2&&dd<nd){nd=dd;nb=u;}}if(!nb)break;chain.push(nb);prev=nb;}
+let px=isoX(c.x,c.y),py=isoY(c.x,c.y)-bHeight(b);
+chain.forEach((u,i)=>{const ux=isoX(u.x,u.y),uy=isoY(u.x,u.y)-(UD[u.type].fly?22:10);bolts.push({pts:jagged(px,py,ux,uy),t:0.14,max:0.14});damageUnit(u,d.dps[b.lvl-1]*Math.pow(0.65,i));px=ux;py=uy;});
+S.tesla();}}
+for(const u of R.units){if(u.moving){u.lvx=(u.x-(u.px||u.x))/dt;u.lvy=(u.y-(u.py||u.y))/dt;}u.px=u.x;u.py=u.y;}}
+function updateProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.t+=dt;
+if(p.t>=p.dur){projs.splice(i,1);
+if(p.side==="atk"){if(p.target&&!p.target.dead)unitHit(null,p.target,p.dmg);burst(p.tx,p.ty,5,p.kind==="plasma"?"#8dff3f":"#41d9ff",70);}
+else{explodeAt(p.tx,p.ty,26,true);shrooms.push({x:p.tx,y:p.ty,t:0,r:24});stampCrater(raidGround,p.tx,p.ty,16);S.nuke();
+for(const u of R.units){if(u.dead||UD[u.type].fly)continue;const dd=dist(p.gx,p.gy,u.x,u.y);if(dd<=p.splash)damageUnit(u,p.dmg*(1-dd/p.splash*0.5));}}}
+}}
+function perimTile(x,y){return x>=0&&y>=0&&x<GRID&&y<GRID&&(x<2||y<2||x>=GRID-2||y>=GRID-2)&&!R.grid[y*GRID+x];}
+function deployUnit(tp,tx,ty){if(!R||R.over||R.remaining[tp]<=0||!perimTile(tx,ty))return false;
+R.remaining[tp]--;const d=UD[tp];
+const u={id:uid++,type:tp,x:tx+0.5+rnd(-0.2,0.2),y:ty+0.5+rnd(-0.2,0.2),hp:d.hp,maxHp:d.hp,dir:1,cd:rnd(0.3),atk:0,flash:0,spawn:0.3,seed:rnd(100),target:null,path:null,pi:0,navV:-1,retarget:0,moving:false,dead:false};
+R.units.push(u);
+if(!R.started){R.started=true;toast(t("bStart"),"warn");document.getElementById("modeBanner").classList.add("hidden");document.getElementById("battleHud").classList.remove("hidden");refreshEndBtn();}
+const sx=isoX(u.x,u.y),sy=isoY(u.x,u.y);burst(sx,sy,6,"#c2a36b",60,"dust");S.deploy();
+refreshDeployBar();return true;}
+function genEnemyBase(lvl,seed,preset){const list=[];const grid=new Array(GRID*GRID).fill(null);
+const put=(tp,x,y,l)=>{const b=makeBuilding(tp,x,y,clamp(l,1,BD[tp].max));b.enemy=true;list.push(b);for(let j=y;j<y+b.size;j++)for(let i=x;i<x+b.size;i++)grid[j*GRID+i]=b;return b;};
+if(preset){for(const e of preset.b)put(e[0],e[1],e[2],e[3]);
+const[rx,ry,rw,rh]=preset.ring;const gaps=new Set(preset.gaps.map(g=>g[0]+","+g[1]));
+for(let i=rx;i<rx+rw;i++)for(let j=ry;j<ry+rh;j++){if(i!==rx&&i!==rx+rw-1&&j!==ry&&j!==ry+rh-1)continue;if(gaps.has(i+","+j))continue;if(grid[j*GRID+i])continue;put("wall",i,j,preset.lvl);}}
+else{const rng=mulberry(seed);const jit=()=>Math.floor(rng()*3)-1;
+put("bunker",13+jit(),13+jit(),lvl);
+const rx=9-jit(),ry=9-jit(),rw=12,rh=12;
+for(let i=rx;i<rx+rw;i++)for(let j=ry;j<ry+rh;j++){if(i!==rx&&i!==rx+rw-1&&j!==ry&&j!==ry+rh-1)continue;if(rng()<0.12)continue;if(grid[j*GRID+i])continue;put("wall",i,j,clamp(lvl+ (rng()<0.3?-1:0),1,4));}
+const tryPut=(tp,l,inside)=>{for(let a=0;a<80;a++){const x=inside?irnd(rx+1,rx+rw-4):irnd(3,GRID-6);const y=inside?irnd(ry+1,ry+rh-4):irnd(3,GRID-6);const s=BD[tp].size;if(x<1||y<1||x+s>=GRID-1||y+s>=GRID-1)continue;let ok=true;for(let j=y-1;j<y+s+1&&ok;j++)for(let i=x-1;i<x+s+1&&ok;i++){if(i<0||j<0||i>=GRID||j>=GRID)continue;if(grid[j*GRID+i])ok=false;}
+if(ok){put(tp,x,y,l);return true;}}return false;};
+const nT=2+lvl,nL=Math.max(0,lvl-1),nM=lvl>=3?Math.min(2,lvl-2):0,nTe=lvl>=3?lvl-1:0;
+for(let i=0;i<nT;i++)tryPut("turret",clamp(lvl+(rng()<0.4?-1:0),1,4),true);
+for(let i=0;i<nL;i++)tryPut("laser",clamp(lvl-1,1,4),true);
+for(let i=0;i<nM;i++)tryPut("mortar",clamp(lvl-2,1,4),true);
+for(let i=0;i<nTe;i++)tryPut("tesla",clamp(lvl-2,1,4),true);
+tryPut("treasury",lvl,true);tryPut("tank",lvl,true);
+for(let i=0;i<2+lvl;i++)tryPut("cap",clamp(lvl+(rng()<0.5?-1:0),1,4),false);
+for(let i=0;i<2+lvl;i++)tryPut("sludge",clamp(lvl+(rng()<0.5?-1:0),1,4),false);
+tryPut("camp",lvl,false);tryPut("camp",lvl,false);tryPut("barracks",lvl,false);}
+return{list,grid};}
+function startRaid(campaignIdx){const totalArmy=UTYPES.reduce((s,k)=>s+(G.army[k]||0),0);
+if(totalArmy<=0){toast(t("needTroops"),"bad");S.error();return;}
+closePanel();deselect();cancelPlacement();
+let lvl,seed,preset=null,name;
+if(campaignIdx>=0){preset=CAMPAIGN[campaignIdx];lvl=preset.lvl;seed=preset.seed;name=t(preset.key);}
+else{lvl=clamp(bunkerLvl()+irnd(-1,1),1,4);seed=irnd(1,99999);name=t("enemy")+" · SECTOR-"+String(seed%999).padStart(3,"0");}
+const{list,grid}=genEnemyBase(lvl,seed,preset);
+const lootBase=preset?preset.loot:Math.floor(900*Math.pow(lvl,1.5)*rnd(0.85,1.3));
+const lootC=lootBase,lootS=Math.floor(lootBase*rnd(0.85,1.15));
+const storC=list.filter(b=>b.t==="treasury"),storS=list.filter(b=>b.t==="tank"),bunk=list.find(b=>b.t==="bunker"),caps=list.filter(b=>b.t==="cap"),slus=list.filter(b=>b.t==="sludge");
+const give=(arr,amt,key)=>{if(!arr.length){if(bunk)bunk[key]+=amt;return;}const per=amt/arr.length;for(const b of arr)b[key]+=per;};
+give(storC,lootC*0.55,"lootC");if(bunk)bunk.lootC+=lootC*0.25;give(caps,lootC*0.2,"lootC");
+give(storS,lootS*0.55,"lootS");if(bunk)bunk.lootS+=lootS*0.25;give(slus,lootS*0.2,"lootS");
+R={buildings:list,grid,units:[],remaining:{...G.army},selected:null,started:false,time:180,gained:{caps:0,sludge:0},lost:0,destroyed:0,total:list.filter(b=>b.t!=="wall").length,bunkerDown:false,stars:0,s1:false,s2:false,s3:false,over:false,resultShown:false,resultDelay:0,campaignIdx,name,lootC,lootS,emptyT:0,holdT:0,lvl};
+for(const k of UTYPES)if(R.remaining[k]>0&&!R.selected)R.selected=k;
+navVersion=0;parts=[];projs=[];bolts=[];shrooms=[];tumbleweeds=[];
+raidGround=buildGround(seed,true);
+mode="raid";
+document.getElementById("baseBar").classList.add("hidden");
+document.getElementById("raidBar").classList.remove("hidden");
+document.getElementById("modeBanner").classList.remove("hidden");
+document.getElementById("battleHud").classList.add("hidden");
+refreshBanner();refreshDeployBar();refreshEndBtn();refreshBattleHud();
+const bc=bunk?bCenter(bunk):{x:0,y:GRID*HH};cam.tx=cam.x=bc.x;cam.ty=cam.y=bc.y;cam.tz=cam.zoom=fitZoom();
+toast(t("found"),"warn");S.select();}
+function fitZoom(){return clamp(Math.min(W/(24*TW),H/(24*TH))*1.35,0.5,1.5);}
+function refreshBanner(){if(!R)return;document.getElementById("bannerTitle").textContent=R.name;
+document.getElementById("bannerLoot").innerHTML="<span>"+t("loot")+":</span><span style='color:var(--amber2)'>🜚 <b>"+fmt(R.lootC)+"</b></span><span style='color:var(--rad)'>☢ <b>"+fmt(R.lootS)+"</b></span>";}
+function refreshEndBtn(){document.getElementById("endBtn").textContent=R&&R.started?t("endB"):t("back");}
+function refreshBattleHud(){if(!R)return;document.getElementById("bTimer").textContent=fmtTime(R.time);
+document.getElementById("bTimer").classList.toggle("low",R.started&&R.time<30);
+const pct=R.total?Math.floor(R.destroyed/R.total*100):0;
+document.getElementById("bPct").textContent=pct+"%";document.getElementById("bPctBar").style.width=pct+"%";
+const st=document.getElementById("bStars");const flags=[R.s1,R.s2,R.s3];
+st.innerHTML=flags.map(f=>"<span class='"+(f?"starLit":"")+"'>"+starSVG()+"</span>").join("");
+document.getElementById("gC").textContent=fmt(R.gained.caps);document.getElementById("gS").textContent=fmt(R.gained.sludge);}
+function starSVG(){return"<svg viewBox='0 0 24 24'><path class='starP' d='M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9L12 15.4 6.7 18.3l1.2-5.9L3.4 8.3l6-.7Z'/></svg>";}
+function refreshDeployBar(){if(!R)return;const box=document.getElementById("unitBtns");box.innerHTML="";
+for(const k of UTYPES){if(R.remaining[k]<=0&&!(G.army[k]>0))continue;const n=R.remaining[k]||0;
+const el=document.createElement("div");el.className="ubtn"+(R.selected===k?" sel":"")+(n<=0?" zero":"");
+el.innerHTML="<img src='"+ICONS["u_"+k]+"' alt=''><span class='un'>"+t(UD[k].n)+"</span><span class='uc'>"+n+"</span>";
+el.addEventListener("click",()=>{if(n>0){R.selected=k;S.select();refreshDeployBar();}});
+box.appendChild(el);}}
+function endBattle(){if(!R||R.over)return;
+if(!R.started){exitRaid();return;}
+R.over=true;R.resultDelay=1.1;updateStars();}
+function exitRaid(){R=null;mode="base";parts=[];projs=[];bolts=[];shrooms=[];
+document.getElementById("raidBar").classList.add("hidden");
+document.getElementById("modeBanner").classList.add("hidden");
+document.getElementById("battleHud").classList.add("hidden");
+document.getElementById("baseBar").classList.remove("hidden");
+document.getElementById("resultWrap").classList.add("hidden");
+rebuildIdle();refreshHUD();goHome();save();}
+function finishBattle(){const pct=R.total?Math.floor(R.destroyed/R.total*100):0;const stars=R.stars;
+const survivors={};let returned=0;
+for(const u of R.units){if(u.dead)continue;survivors[u.type]=(survivors[u.type]||0)+1;returned++;}
+for(const k of UTYPES)G.army[k]=(R.remaining[k]||0)+(survivors[k]||0);
+const capC=capacity("caps"),capS=capacity("sludge");
+const gotC=Math.min(Math.floor(R.gained.caps),Math.max(0,capC-G.res.caps)),gotS=Math.min(Math.floor(R.gained.sludge),Math.max(0,capS-G.res.sludge));
+G.res.caps+=gotC;G.res.sludge+=gotS;
+if(Math.floor(R.gained.caps)>gotC||Math.floor(R.gained.sludge)>gotS)toast(t("fullStore"),"warn");
+let techGain=0,techLabel="";
+if(R.campaignIdx>=0){if(stars>=1&&G.campStars[R.campaignIdx]===0){techGain=CAMPAIGN[R.campaignIdx].tech;techLabel=t("firstWin");}
+G.campStars[R.campaignIdx]=Math.max(G.campStars[R.campaignIdx],stars);}
+else if(stars>=1){techGain=2+(stars>=3?1:0);techLabel=t("reward");}
+if(techGain>0){G.res.tech+=techGain;toast(t("techGot",{n:techGain}),"gold");}
+G.stats.raids++;if(stars>=1)G.stats.wins++;G.stats.stars+=stars;G.stats.destroyed+=R.destroyed;
+const res={pct,stars,gotC,gotS,techGain,techLabel,lost:R.lost,returned};
+showResult(res);rebuildIdle();refreshHUD();save();}
+function showResult(res){const wrap=document.getElementById("resultWrap");wrap.classList.remove("hidden");
+const title=document.getElementById("resTitle");title.textContent=res.stars>=1?t("victory"):t("defeat");title.className=res.stars>=1?"win":"lose";
+document.getElementById("resStars").innerHTML=[0,1,2].map(i=>"<span class='"+(i<res.stars?"starLit":"")+"'>"+starSVG()+"</span>").join("");
+const rows=[["<span>"+t("destroy")+"</span>","<b>"+res.pct+"%</b>"],
+["<span>"+t("gained")+" · "+t("caps")+"</span>","<b class='gold'>+"+fmt(res.gotC)+"</b>"],
+["<span>"+t("gained")+" · "+t("sludge")+"</span>","<b class='sl'>+"+fmt(res.gotS)+"</b>"]];
+if(res.techGain>0)rows.push(["<span>"+res.techLabel+"</span>","<b class='cy'>+"+res.techGain+" "+t("tech")+"</b>"]);
+rows.push(["<span>"+t("lost")+"</span>","<b>"+res.lost+"</b>"],["<span>"+t("returned")+"</span>","<b>"+res.returned+"</b>"]);
+document.getElementById("resRows").innerHTML=rows.map(r=>"<div class='resRow'>"+r[0]+r[1]+"</div>").join("");
+if(res.stars>=1)S.win();else S.lose();}
+function rebuildIdle(){idleUnits=[];const camps=G.buildings.filter(b=>b.t==="camp"&&!b.cEnd);if(!camps.length)return;
+let idx=0;for(const k of UTYPES){const n=Math.min(G.army[k]||0,12);for(let i=0;i<n&&idx<48;i++){const camp=camps[idx%camps.length];const a=rnd(TAU),r=rnd(0.6,camp.size*0.55);
+idleUnits.push({type:k,bx:camp.x+camp.size/2+Math.cos(a)*r,by:camp.y+camp.size/2+Math.sin(a)*r,seed:rnd(100),dir:Math.random()<0.5?1:-1});idx++;}}}
+function refreshHUD(){document.getElementById("capsVal").textContent=fmt(G.res.caps);
+document.getElementById("sludgeVal").textContent=fmt(G.res.sludge);
+document.getElementById("techVal").textContent=fmt(G.res.tech);
+const cc=capacity("caps"),cs=capacity("sludge");
+document.getElementById("capsBar").style.width=clamp(G.res.caps/cc*100,0,100)+"%";
+document.getElementById("sludgeBar").style.width=clamp(G.res.sludge/cs*100,0,100)+"%";
+document.getElementById("bunkerLvlVal").textContent=bunkerLvl();
+const chips=document.getElementById("armyChips");chips.innerHTML="";
+for(const k of UTYPES){if(!G.army[k])continue;const el=document.createElement("div");el.className="chip";el.innerHTML="<img src='"+ICONS["u_"+k]+"'><b>"+G.army[k]+"</b>";chips.appendChild(el);}
+refreshMuteIcon();}
+function refreshMuteIcon(){document.getElementById("muteBtn").innerHTML=G.muted?"<svg viewBox='0 0 24 24'><path d='M4 9v6h4l5 4V5L8 9Z' fill='currentColor'/><path d='M16 9l5 6M21 9l-5 6' stroke='#ff5340' stroke-width='2'/></svg>":"<svg viewBox='0 0 24 24'><path d='M4 9v6h4l5 4V5L8 9Z' fill='currentColor'/><path d='M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13' stroke='currentColor' stroke-width='1.8' fill='none'/></svg>";}
+function applyLang(){document.documentElement.lang=G.lang;
+document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+document.getElementById("langSel").value=G.lang;document.getElementById("startLang").value=G.lang;
+document.getElementById("achBtn").title=t("ach");document.getElementById("setBtn").title=t("settings");document.getElementById("langSel").title=t("language");
+document.getElementById("muteBtn").title=t("sound")+": "+(G.muted?t("off"):t("on"));
+if(currentPanel)openPanel(currentPanel,panelArg,true);
+if(selected)showCard(selected);
+if(R){refreshBanner();refreshDeployBar();refreshEndBtn();refreshBattleHud();}
+if(P)refreshPlaceBar();}
+function setLang(l){G.lang=l;applyLang();save();S.click();}
+function openPanel(type,arg,keep){currentPanel=type;panelArg=arg;
+const wrap=document.getElementById("modalWrap"),body=document.getElementById("modalBody"),title=document.getElementById("modalTitle");
+wrap.classList.remove("hidden");body.innerHTML="";
+if(type==="shop")buildShop(body,title,arg||"res");
+else if(type==="train")buildTrain(body,title);
+else if(type==="ach")buildAch(body,title);
+else if(type==="raid")buildRaidPanel(body,title);
+else if(type==="settings")buildSettings(body,title);
+if(!keep)S.click();}
+function closePanel(){currentPanel=null;document.getElementById("modalWrap").classList.add("hidden");}
+function costHTML(res,amt){return"<span class='cost"+(res==="sludge"?" sl":"")+"'>"+(res==="caps"?"🜚":"☢")+" "+fmt(amt)+"</span>";}
+function buildShop(body,title,tab){title.textContent=t("build");
+const tabs=document.createElement("div");tabs.className="tabs";
+[["res","tabRes"],["army","tabArmy"],["def","tabDef"]].forEach(([k,label])=>{const b=document.createElement("button");b.className="btn sm"+(tab===k?" on":"");b.textContent=t(label);b.addEventListener("click",()=>{S.click();openPanel("shop",k,true);});tabs.appendChild(b);});
+body.appendChild(tabs);
+for(const tp of BTYPES){const d=BD[tp];if(d.cat!==tab)continue;
+const owned=countOf(tp),max=maxCount(tp),locked=d.unlock>bunkerLvl();
+const el=document.createElement("div");el.className="shopItem";
+let meta=costHTML(d.res,d.cost[0])+"<span class='cnt'>"+t("owned")+": "+owned+"/"+max+"</span>";
+if(locked)meta+="<span class='lk'>"+t("needB",{n:d.unlock})+"</span>";
+el.innerHTML="<img src='"+ICONS["b_"+tp]+"'><div class='siBody'><div class='siName'>"+t(d.n)+"</div><div class='siDesc'>"+t(d.d)+"</div><div class='siMeta'>"+meta+"</div></div>";
+const btn=document.createElement("button");btn.className="btn sm"+(locked?"":" amber");btn.textContent=locked?t("locked"):t("build");
+btn.disabled=locked||owned>=max;
+btn.addEventListener("click",()=>{if(owned>=max){toast(t("maxCount"),"bad");return;}
+if(G.res[d.res]<d.cost[0]){toast(t("noRes",{r:t(d.res)}),"bad");S.error();return;}
+closePanel();startPlacement(tp);});
+el.appendChild(btn);body.appendChild(el);}}
+function buildTrain(body,title){title.textContent=t("train");
+const cap=campCap(),used=armyUsed();
+const cw=document.createElement("div");cw.className="capBarWrap";
+cw.innerHTML="<span>"+t("campCap")+"</span><div class='bar'><i style='width:"+clamp(used/Math.max(1,cap)*100,0,100)+"%'></i></div><b>"+used+"/"+cap+"</b>";
+body.appendChild(cw);
+const barLvl=maxBarracks();
+for(const k of UTYPES){const d=UD[k];const locked=d.unlock>barLvl;
+const el=document.createElement("div");el.className="unitCard";
+const tags="<span class='tag'>"+t(d.target==="any"?"tAny":d.target==="def"?"tDef":"tWall")+"</span>"+(d.fly?"<span class='tag c'>"+t("fly")+"</span>":"")+(d.armor?"<span class='tag c'>"+t("armorP",{n:Math.round(d.armor*100)})+"</span>":"")+(d.bomb?"<span class='tag r'>"+t("boom")+" · "+t("wallX",{n:d.wallMult})+"</span>":"");
+el.innerHTML="<img src='"+ICONS["u_"+k]+"'><div class='siBody'><div class='siName'>"+t(d.n)+" <span style='color:var(--dim);font-size:.8em'>×"+(G.army[k]||0)+"</span></div><div class='siDesc'>"+t(d.d)+"</div><div>"+tags+"</div><div class='unitStats'><span>"+t("hp")+" <b>"+d.hp+"</b></span><span>"+t("dps")+" <b>"+(d.dps||d.bomb)+"</b></span><span>"+t("range")+" <b>"+d.range+"</b></span><span>"+t("house")+" <b>"+d.house+"</b></span><span>"+t("time")+" <b>"+fmtDur(d.time/trainSpeed())+"</b></span></div><div class='siMeta' style='margin-top:.2em'>"+costHTML("sludge",d.cost)+(locked?"<span class='lk'>"+t("needB",{n:d.unlock})+" ("+t("bBar")+")</span>":"")+"</div></div>";
+const btn=document.createElement("button");btn.className="btn sm amber";btn.textContent=t("train");btn.disabled=locked;
+btn.addEventListener("click",()=>{if(armyUsed()+d.house>cap){toast(t("noSpace"),"bad");S.error();return;}
+if(G.res.sludge<d.cost){toast(t("noRes",{r:t("sludge")}),"bad");S.error();return;}
+if(G.queue.length>=24)return;
+G.res.sludge-=d.cost;const dur=d.time/trainSpeed()*1000;const last=G.queue.length?G.queue[G.queue.length-1].end:Date.now();
+G.queue.push({u:k,end:Math.max(Date.now(),last)+dur,dur});S.click();refreshHUD();save();openPanel("train",null,true);});
+el.appendChild(btn);body.appendChild(el);}
+const qh=document.createElement("div");qh.style.cssText="color:var(--amber2);letter-spacing:.15em;font-weight:700;margin-top:.3em";qh.textContent=t("queue");body.appendChild(qh);
+if(!G.queue.length){const qe=document.createElement("div");qe.className="note";qe.textContent=t("qEmpty");body.appendChild(qe);}
+G.queue.forEach((q,i)=>{const el=document.createElement("div");el.className="qRow";
+const remain=Math.max(0,(q.end-Date.now())/1000);const prog=q.dur?1-remain*1000/q.dur:1;
+el.innerHTML="<img src='"+ICONS["u_"+q.u]+"'><span class='qn'>"+t(UD[q.u].n)+"</span><div class='bar'><i style='width:"+clamp(i===0?prog*100:0,0,100)+"%'></i></div><span class='qt'>"+fmtDur(remain)+"</span>";
+const x=document.createElement("button");x.className="qX";x.textContent="✕";
+x.addEventListener("click",()=>{G.res.sludge+=UD[q.u].cost;G.queue.splice(i,1);S.click();refreshHUD();save();openPanel("train",null,true);});
+el.appendChild(x);body.appendChild(el);});}
+function achProgress(a){if(a.stat==="bunker")return bunkerLvl();if(a.stat==="outposts")return G.campStars.filter(s=>s>0).length;return G.stats[a.stat]||0;}
+function buildAch(body,title){title.textContent=t("achT");
+for(const a of ACH){const prog=Math.min(achProgress(a),a.need),done=prog>=a.need,claimed=G.claimed.includes(a.k);
+const el=document.createElement("div");el.className="achRow";
+el.innerHTML="<img src='"+ICONS.b_bunker+"'><div class='siBody'><div class='siName'>"+t(a.k)+"</div><div class='siDesc'>"+t(a.k+"d")+"</div><div class='achProg'><i style='width:"+prog/a.need*100+"%'></i></div><div class='achReward'>"+t("prog")+": "+fmt(prog)+"/"+fmt(a.need)+" · +"+a.tech+" "+t("tech")+"</div></div>";
+const btn=document.createElement("button");btn.className="btn sm"+(done&&!claimed?" amber":"");btn.textContent=claimed?t("claimed"):t("claim");btn.disabled=!done||claimed;
+btn.addEventListener("click",()=>{if(!done||claimed)return;G.claimed.push(a.k);G.res.tech+=a.tech;toast(t("techGot",{n:a.tech}),"gold");S.upDone();refreshHUD();save();openPanel("ach",null,true);});
+el.appendChild(btn);body.appendChild(el);}}
+function buildRaidPanel(body,title){title.textContent=t("raidTitle");
+const scout=document.createElement("button");scout.className="btn amber";scout.style.cssText="font-size:1.1em;padding:.9em";scout.textContent=t("scout");
+scout.addEventListener("click",()=>startRaid(-1));body.appendChild(scout);
+const ch=document.createElement("div");ch.style.cssText="color:var(--amber2);letter-spacing:.15em;font-weight:700;margin-top:.4em";ch.textContent=t("campaign");body.appendChild(ch);
+CAMPAIGN.forEach((c,i)=>{const locked=i>0&&G.campStars[i-1]===0;const best=G.campStars[i];
+const el=document.createElement("div");el.className="campRow";
+el.innerHTML="<img src='"+ICONS.b_bunker+"' style='width:2.6em;height:2.6em'><div class='siBody'><div class='siName'>"+t(c.key)+"</div><div class='siMeta'><span class='cnt'>"+t("lvl")+" "+c.lvl+"</span><span class='cost'>🜚 "+fmt(c.loot)+"</span><span class='cost sl'>☢ "+fmt(c.loot)+"</span><span style='color:var(--cyan)'>+"+c.tech+" "+t("tech")+"</span></div>"+(locked?"<div class='siDesc' style='color:var(--red)'>"+t("seqLock")+"</div>":"")+"</div><div class='stars3'>"+[0,1,2].map(s=>"<span class='"+(s<best?"starLit":"")+"'>"+starSVG()+"</span>").join("")+"</div>";
+const btn=document.createElement("button");btn.className="btn sm"+(locked?"":" amber");btn.textContent=locked?t("locked"):t("raid");btn.disabled=locked;
+btn.addEventListener("click",()=>startRaid(i));el.appendChild(btn);body.appendChild(el);});}
+function buildSettings(body,title){title.textContent=t("settings");
+const r1=document.createElement("div");r1.className="setRow";
+r1.innerHTML="<label>"+t("sound")+"</label>";
+const sb=document.createElement("button");sb.className="btn sm";sb.textContent=G.muted?t("off"):t("on");
+sb.addEventListener("click",()=>{toggleMute();openPanel("settings",null,true);});r1.appendChild(sb);body.appendChild(r1);
+const r2=document.createElement("div");r2.className="setRow";r2.innerHTML="<label>"+t("language")+"</label>";
+const sel=document.createElement("select");sel.innerHTML=document.getElementById("langSel").innerHTML;sel.value=G.lang;
+sel.addEventListener("change",()=>setLang(sel.value));r2.appendChild(sel);body.appendChild(r2);
+const sv=document.createElement("button");sv.className="btn";sv.textContent=t("saveNow");
+sv.addEventListener("click",()=>{save();toast(t("saved"));S.click();});body.appendChild(sv);
+const note=document.createElement("div");note.className="note";note.textContent=t("autoNote");body.appendChild(note);
+const rz=document.createElement("button");rz.className="btn red";rz.textContent=t("reset");let armed=false;
+rz.addEventListener("click",()=>{if(!armed){armed=true;rz.textContent=t("resetQ")+" "+t("yes");S.error();setTimeout(()=>{armed=false;rz.textContent=t("reset");},4000);return;}
+try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();});
+body.appendChild(rz);}
+function statRows(b){const d=BD[b.t],l=b.lvl-1,nl=b.lvl<maxLvlFor(b.t)?b.lvl:null;const rows=[];
+const row=(k,v,nv,suf)=>rows.push("<div class='statRow'><span>"+k+"</span><b>"+v+(suf||"")+(nv!==null&&nv!==undefined?" <span class='up'>→ "+nv+(suf||"")+"</span>":"")+"</b></div>");
+if(d.rate)row(t("prod"),d.rate[l],nl!==null?d.rate[nl]:null,t("perMin"));
+if(d.rate)row(t("store"),Math.floor(b.stored)+"/"+d.buffer[l],null);
+if(d.capa&&b.t!=="bunker")row(t("capa"),fmt(d.capa[l]),nl!==null?fmt(d.capa[nl]):null);
+if(b.t==="bunker")row(t("capa"),fmt(d.capa[l]),nl!==null?fmt(d.capa[nl]):null);
+if(b.t==="camp")row(t("campCap"),d.capa[l],nl!==null?d.capa[nl]:null);
+if(d.dps)row(t("dps"),d.dps[l],nl!==null?d.dps[nl]:null);
+if(d.dmg)row(t("dmg"),d.dmg[l],nl!==null?d.dmg[nl]:null);
+if(d.range)row(t("range"),d.range[l],nl!==null?d.range[nl]:null);
+if(d.min)row(t("blindR"),d.min,null);
+if(d.chain)row(t("chain",{n:d.chain}),"",null);
+if(d.splash)row(t("spl"),d.splash,null);
+if(b.t==="barracks")row(t("speed"),"×"+d.speed[l],nl!==null?"×"+d.speed[nl]:null);
+return rows.join("");}
+function showCard(b){selected=b;const card=document.getElementById("buildCard");card.classList.remove("hidden");
+document.getElementById("cardIcon").src=ICONS["b_"+b.t];
+document.getElementById("cardTitle").textContent=t(BD[b.t].n);
+document.getElementById("cardLvl").textContent=t("lvl")+" "+b.lvl+(b.lvl>=BD[b.t].max?" · "+t("max"):"");
+updateCard();}
+function updateCard(){if(!selected||selected.dead)return;const b=selected,d=BD[b.t];
+document.getElementById("cardHpVal").textContent=Math.ceil(b.hp)+"/"+b.maxHp;
+document.getElementById("cardHpBar").style.width=b.hp/b.maxHp*100+"%";
+document.getElementById("cardStats").innerHTML=statRows(b);
+const pw=document.getElementById("cardProgWrap");
+const btns=document.getElementById("cardBtns");btns.innerHTML="";
+const now=Date.now();
+if(b.cEnd||b.uEnd){pw.classList.remove("hidden");const end=b.cEnd||b.uEnd,dur=b.cEnd?b.cDur:b.uDur;
+const prog=dur?1-(end-now)/dur:1;pw.querySelector("i").style.width=clamp(prog*100,0,100)+"%";
+document.getElementById("cardTimer").textContent=(b.cEnd?t("construct"):t("upg"))+" · "+fmtDur((end-now)/1000);
+const cost=Math.max(1,Math.ceil((end-now)/1000/45)+1);
+const fin=document.createElement("button");fin.className="btn sm amber";fin.textContent=t("finishFor",{n:cost});
+fin.addEventListener("click",()=>{if(G.res.tech<cost){toast(t("noRes",{r:t("tech")}),"bad");S.error();return;}
+G.res.tech-=cost;if(b.cEnd){b.cEnd=0;completeBuild(b);}else{b.uEnd=0;completeUpgrade(b);}
+S.upDone();refreshHUD();updateCard();save();});
+btns.appendChild(fin);}
+else{pw.classList.add("hidden");
+if(b.lvl<BD[b.t].max){const gated=b.lvl>=maxLvlFor(b.t)&&b.t!=="bunker";
+const up=document.createElement("button");up.className="btn sm amber";
+if(gated){up.textContent=t("needB",{n:b.lvl});up.disabled=true;}
+else{const cost=d.cost[b.lvl];up.innerHTML=t("upgrade")+" "+(d.res==="caps"?"🜚":"☢")+fmt(cost);
+up.addEventListener("click",()=>{if(G.res[d.res]<cost){toast(t("noRes",{r:t(d.res)}),"bad");S.error();return;}
+G.res[d.res]-=cost;b.uDur=d.time[b.lvl]*1000;b.uEnd=now+b.uDur;
+if(b.uDur<=0){b.uEnd=0;completeUpgrade(b);}else toast(t("upg")+": "+t(d.n));
+S.build();refreshHUD();updateCard();save();});}
+btns.appendChild(up);}
+else{const mx=document.createElement("button");mx.className="btn sm";mx.textContent=t("max");mx.disabled=true;btns.appendChild(mx);}}
+if(d.rate&&b.stored>=1){const col=document.createElement("button");col.className="btn sm";col.textContent=t("collect")+" "+fmt(b.stored);
+col.addEventListener("click",()=>{collectFrom(b);updateCard();});btns.appendChild(col);}
+const mv=document.createElement("button");mv.className="btn sm";mv.textContent=t("move");
+mv.addEventListener("click",()=>{startMove(b);});btns.appendChild(mv);}
+function deselect(){selected=null;document.getElementById("buildCard").classList.add("hidden");}
+function collectFrom(b){const d=BD[b.t];if(!d.rate||b.stored<1)return;
+const res=d.store,free=capacity(res)-G.res[res];
+if(free<=0){toast(t("fullStore"),"warn");S.error();return;}
+const n=Math.min(Math.floor(b.stored),free);if(n<1)return;
+b.stored-=n;G.res[res]+=n;
+if(res==="caps")G.stats.collected+=n;
+const c=bCenter(b);textPart(c.x,c.y-bHeight(b)-14,"+"+fmt(n),res==="caps"?"#ffcf5e":"#8dff3f");
+burst(c.x,c.y-bHeight(b),6,res==="caps"?"#ffb000":"#8dff3f",80);
+S.collect();refreshHUD();save();}
+function completeBuild(b){b.cEnd=0;b.cDur=0;b.hp=b.maxHp;toast(t("buildDone")+": "+t(BD[b.t].n));S.upDone();rebuildIdle();refreshHUD();}
+function completeUpgrade(b){b.uEnd=0;b.uDur=0;b.lvl++;b.maxHp=BD[b.t].hp[b.lvl-1];b.hp=b.maxHp;
+toast(t("upDone")+": "+t(BD[b.t].n)+" "+b.lvl);S.upDone();
+if(b.t==="bunker"){const newly=BTYPES.filter(tp=>BD[tp].unlock===b.lvl).map(tp=>t(BD[tp].n));if(newly.length)toast(t("unlocked",{b:newly.join(", ")}),"gold",5000);}
+rebuildIdle();refreshHUD();save();}
+function startPlacement(tp){deselect();P={t:tp,moving:null,gx:-99,gy:-99,valid:false,painting:false,lastPaint:null,broke:false};
+document.getElementById("baseBar").classList.add("hidden");
+document.getElementById("placeBar").classList.remove("hidden");refreshPlaceBar();S.click();}
+function startMove(b){deselect();P={t:b.t,moving:b,gx:b.x,gy:b.y,valid:true,painting:false,lastPaint:null,broke:false};
+document.getElementById("baseBar").classList.add("hidden");
+document.getElementById("placeBar").classList.remove("hidden");refreshPlaceBar();S.click();}
+function refreshPlaceBar(){if(!P)return;document.getElementById("placeTitle").textContent=t(BD[P.t].n)+(P.moving?"":" · "+(BD[P.t].res==="caps"?"🜚":"☢")+fmt(BD[P.t].cost[0]));
+document.getElementById("placeHintEl").textContent=P.moving?t("moveHint"):P.t==="wall"?t("wallHint"):t("placeHint");}
+function cancelPlacement(){if(!P)return;if(P.moving)rebuildGrid(G.buildings,G.grid);P=null;
+document.getElementById("placeBar").classList.add("hidden");
+if(mode==="base")document.getElementById("baseBar").classList.remove("hidden");}
+function updateGhost(wx,wy){if(!P)return;const tl=worldToTile(wx,wy);const s=BD[P.t].size;
+P.gx=clamp(tl.x-Math.floor(s/2),0,GRID-s);P.gy=clamp(tl.y-Math.floor(s/2),0,GRID-s);
+if(P.t==="wall"){P.gx=tl.x;P.gy=tl.y;}
+P.valid=cellsFree(P.t,P.gx,P.gy,P.moving,G.buildings);}
+function commitPlacement(){if(!P||!P.valid){if(P){toast(t("badSpot"),"bad");S.error();}return;}
+const d=BD[P.t];
+if(P.moving){P.moving.x=P.gx;P.moving.y=P.gy;rebuildGrid(G.buildings,G.grid);S.thud();burst(isoX(P.gx+P.moving.size/2,P.gy+P.moving.size/2),isoY(P.gx+P.moving.size/2,P.gy+P.moving.size/2),8,"#c2a36b",70,"dust");cancelPlacement();rebuildIdle();save();return;}
+if(G.res[d.res]<d.cost[0]){toast(t("noRes",{r:t(d.res)}),"bad");S.error();cancelPlacement();return;}
+G.res[d.res]-=d.cost[0];
+const b=makeBuilding(P.t,P.gx,P.gy,1);
+if(d.time[0]>0){b.cDur=d.time[0]*1000;b.cEnd=Date.now()+b.cDur;toast(t("built")+": "+t(d.n));}
+G.buildings.push(b);G.stats.placed++;rebuildGrid(G.buildings,G.grid);
+const c=bCenter(b);burst(c.x,c.y,10,"#c2a36b",80,"dust");S.thud();
+refreshHUD();rebuildIdle();save();
+if(P.t!=="wall")cancelPlacement();}
+function paintWall(tx,ty){if(!P||P.t!=="wall")return;if(tx<0||ty<0||tx>=GRID||ty>=GRID)return;
+if(!cellsFree("wall",tx,ty,null,G.buildings))return;
+const d=BD.wall;if(G.res.caps<d.cost[0]){if(!P.broke){P.broke=true;toast(t("noRes",{r:t("caps")}),"bad");S.error();}return;}
+if(countOf("wall")>=maxCount("wall")){if(!P.broke){P.broke=true;toast(t("maxCount"),"bad");}return;}
+G.res.caps-=d.cost[0];const b=makeBuilding("wall",tx,ty,1);G.buildings.push(b);G.stats.placed++;
+G.grid[ty*GRID+tx]=b;if(thr("wallthud",90))S.thud();
+burst(isoX(tx+0.5,ty+0.5),isoY(tx+0.5,ty+0.5),4,"#c2a36b",50,"dust");refreshHUD();save();}
+function paintLine(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx-dy;
+while(true){paintWall(x0,y0);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>-dy){err-=dy;x0+=sx;}if(e2<dx){err+=dx;y0+=sy;}}}
+function goHome(){const b=(mode==="raid"&&R?R.buildings:G.buildings).find(x=>x.t==="bunker"&&!x.dead);
+const c=b?bCenter(b):{x:0,y:GRID*HH};cam.tx=c.x;cam.ty=c.y;cam.tz=fitZoom();}
+function toggleMute(){G.muted=!G.muted;if(master)master.gain.value=G.muted?0:0.5;refreshMuteIcon();
+document.getElementById("muteBtn").title=t("sound")+": "+(G.muted?t("off"):t("on"));save();if(!G.muted)S.click();}
+const pointers=new Map();let pinch=null,panMoved=false,downPos=null,holding=false,hoverTile={x:-99,y:-99},hoverWorld={x:0,y:0};
+function evPos(e){const r=cvs.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function onDown(e){initAudio();if(AC&&AC.state==="suspended")AC.resume();
+const p=evPos(e);pointers.set(e.pointerId,{x:p.x,y:p.y,sx:p.x,sy:p.y});
+try{cvs.setPointerCapture(e.pointerId);}catch(err){}
+if(pointers.size===2){const pts=[...pointers.values()];pinch={d0:dist(pts[0].x,pts[0].y,pts[1].x,pts[1].y),z0:cam.zoom};holding=false;return;}
+panMoved=false;downPos=p;
+const w=screenToWorld(p.x,p.y);hoverWorld=w;const tl=worldToTile(w.x,w.y);hoverTile=tl;
+if(P){updateGhost(w.x,w.y);if(P.t==="wall"&&!P.moving){P.painting=true;P.broke=false;P.lastPaint=tl;paintWall(tl.x,tl.y);}return;}
+if(mode==="raid"&&R&&!R.over){if(R.selected&&deployUnit(R.selected,tl.x,tl.y)){holding=true;R.holdT=0.18;}else if(!perimTile(tl.x,tl.y)&&R.started===false){}}}
+function onMove(e){const p=evPos(e);const rec=pointers.get(e.pointerId);
+const w=screenToWorld(p.x,p.y);hoverWorld=w;hoverTile=worldToTile(w.x,w.y);
+if(P)updateGhost(w.x,w.y);
+if(!rec)return;
+const dx=p.x-rec.x,dy=p.y-rec.y;rec.x=p.x;rec.y=p.y;
+if(pinch&&pointers.size===2){const pts=[...pointers.values()];const d=dist(pts[0].x,pts[0].y,pts[1].x,pts[1].y);
+const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+const nz=clamp(pinch.z0*d/Math.max(20,pinch.d0),0.45,2.4);
+zoomAt(mid.x,mid.y,nz);return;}
+if(dist(p.x,p.y,rec.sx,rec.sy)>10)panMoved=true;
+if(P&&P.painting){const tl=hoverTile;if(P.lastPaint&&(tl.x!==P.lastPaint.x||tl.y!==P.lastPaint.y)){paintLine(P.lastPaint.x,P.lastPaint.y,tl.x,tl.y);P.lastPaint=tl;}return;}
+if(panMoved){holding=false;cam.x-=dx/cam.zoom;cam.y-=dy/cam.zoom;cam.tx=cam.x;cam.ty=cam.y;clampCam();}}
+function onUp(e){const rec=pointers.get(e.pointerId);pointers.delete(e.pointerId);
+if(pointers.size<2)pinch=null;
+if(pointers.size===1){const rem=[...pointers.values()][0];rem.sx=rem.x;rem.sy=rem.y;}
+holding=false;
+if(!rec)return;
+const p=evPos(e);
+if(P){if(P.painting){P.painting=false;P.lastPaint=null;save();return;}
+if(!panMoved){updateGhost(hoverWorld.x,hoverWorld.y);commitPlacement();}return;}
+if(panMoved||!downPos)return;
+if(mode==="base"){const tl=worldToTile(hoverWorld.x,hoverWorld.y);
+if(tl.x>=0&&tl.y>=0&&tl.x<GRID&&tl.y<GRID){const b=G.grid[tl.y*GRID+tl.x];
+if(b){if(BD[b.t].rate&&b.stored>=1)collectFrom(b);showCard(b);S.select();}
+else deselect();}
+else deselect();}}
+function zoomAt(px,py,nz){const wx=(px-W/2)/cam.zoom+cam.x,wy=(py-H/2)/cam.zoom+cam.y;
+cam.zoom=nz;cam.x=wx-(px-W/2)/nz;cam.y=wy-(py-H/2)/nz;cam.tx=cam.x;cam.ty=cam.y;cam.tz=nz;clampCam();}
+function clampCam(){cam.x=clamp(cam.x,-GRID*HW-200,GRID*HW+200);cam.y=clamp(cam.y,-200,GRID*TH+200);cam.tx=clamp(cam.tx,-GRID*HW-200,GRID*HW+200);cam.ty=clamp(cam.ty,-200,GRID*TH+200);}
+function onWheel(e){e.preventDefault();const p=evPos(e);const nz=clamp(cam.zoom*Math.pow(1.12,-e.deltaY/100),0.45,2.4);zoomAt(p.x,p.y,nz);}
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);cvs.width=W*DPR;cvs.height=H*DPR;cvs.style.width=W+"px";cvs.style.height=H+"px";}
+function updateBase(dt){const now=Date.now();
+for(const b of G.buildings){const d=BD[b.t];
+if(b.cEnd&&now>=b.cEnd)completeBuild(b);
+if(b.uEnd&&now>=b.uEnd)completeUpgrade(b);
+if(d.rate&&!b.cEnd)b.stored=Math.min(d.buffer[b.lvl-1],b.stored+d.rate[b.lvl-1]/60*dt);
+b.flash=Math.max(0,b.flash-dt);}
+for(let i=G.queue.length-1;i>=0;i--){const q=G.queue[i];if(now>=q.end){G.queue.splice(i,1);G.army[q.u]=(G.army[q.u]||0)+1;toast(t("trainDone",{u:t(UD[q.u].n)}));S.trainDone();rebuildIdle();refreshHUD();save();if(currentPanel==="train")openPanel("train",null,true);}}
+ambTick-=dt;if(ambTick<=0){ambTick=0.4;
+for(const b of G.buildings){if(b.cEnd)continue;const c=bCenter(b);
+if(b.t==="camp")smoke(c.x+b.size*10,c.y-14,1,false);
+if(b.t==="cap"&&Math.random()<0.4)smoke(c.x+b.size*10,c.y-bHeight(b),1,false);
+if(b.t==="sludge"&&Math.random()<0.3)addPart({kind:"spark",x:c.x+rnd(-10,10),y:c.y-bHeight(b),vx:rnd(-5,5),vy:rnd(-20,-8),life:0.5,max:0.5,size:1.5,color:"#8dff3f"});}
+if(Math.random()<0.5)addPart({kind:"dust",x:rnd(-GRID*HW,GRID*HW),y:rnd(0,GRID*TH),vx:rnd(10,30),vy:rnd(-4,4),life:rnd(1,2.5),max:2.5,size:rnd(1,2.5),color:"#c2a36b"});}
+if(Math.random()<dt*0.05&&tumbleweeds.length<2)tumbleweeds.push({x:-GRID*HW-60,y:rnd(100,GRID*TH-100),v:rnd(60,110),r:rnd(8,13),rot:0});
+for(let i=tumbleweeds.length-1;i>=0;i--){const tw=tumbleweeds[i];tw.x+=tw.v*dt;tw.rot+=tw.v/tw.r*dt;tw.y+=Math.sin(T*3+i)*8*dt;if(tw.x>GRID*HW+80)tumbleweeds.splice(i,1);}
+geigerTick-=dt;if(geigerTick<=0){geigerTick=rnd(0.5,2.5);if(G.buildings.some(b=>b.t==="sludge"||b.t==="tank")){S.geiger();const sb=G.buildings.filter(b=>b.t==="sludge"||b.t==="tank");const b=sb[irnd(0,sb.length-1)];const c=bCenter(b);addPart({kind:"spark",x:c.x+rnd(-8,8),y:c.y-bHeight(b)*0.6,vx:0,vy:-14,life:0.3,max:0.3,size:1.4,color:"#d8ffb0"});}}
+saveTick+=dt;if(saveTick>6){saveTick=0;save();}
+cardTick+=dt;if(cardTick>0.3){cardTick=0;if(selected&&(selected.cEnd||selected.uEnd))updateCard();if(currentPanel==="train")openPanel("train",null,true);}}
+function updateRaid(dt){if(!R)return;
+if(R.started&&!R.over){R.time-=dt;if(R.time<=0){R.time=0;endBattle();}}
+if(!R.over){updateUnits(dt);updateDefenses(dt);updateProjs(dt);
+if(holding&&R.selected&&!panMoved&&R.remaining[R.selected]>0){R.holdT-=dt;if(R.holdT<=0){R.holdT=0.16;deployUnit(R.selected,hoverTile.x,hoverTile.y);}}
+const remLeft=UTYPES.reduce((s,k)=>s+R.remaining[k],0);
+if(R.started&&remLeft===0&&R.units.length===0){R.emptyT+=dt;if(R.emptyT>1.2)endBattle();}else R.emptyT=0;}
+else{updateProjs(dt);R.resultDelay-=dt;if(R.resultDelay<=0&&!R.resultShown){R.resultShown=true;finishBattle();}}
+hudTick+=dt;if(hudTick>0.12){hudTick=0;refreshBattleHud();}
+for(const b of R.buildings)b.flash=Math.max(0,b.flash-dt);}
+function update(dt){T+=dt;
+const panSpd=560/cam.zoom*dt;
+if(keys.KeyW||keys.ArrowUp)cam.ty-=panSpd;if(keys.KeyS||keys.ArrowDown)cam.ty+=panSpd;
+if(keys.KeyA||keys.ArrowLeft)cam.tx-=panSpd;if(keys.KeyD||keys.ArrowRight)cam.tx+=panSpd;
+clampCam();
+const k=1-Math.exp(-dt*9);cam.x=lerp(cam.x,cam.tx,k);cam.y=lerp(cam.y,cam.ty,k);cam.zoom=lerp(cam.zoom,cam.tz,k);
+if(mode==="base")updateBase(dt);else updateRaid(dt);
+updateFx(dt);}
+function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle="#050805";ctx.fillRect(0,0,W,H);
+const shx=shake>0?rnd(-shake,shake):0,shy=shake>0?rnd(-shake,shake)*0.6:0;
+ctx.setTransform(DPR*cam.zoom,0,0,DPR*cam.zoom,DPR*(W/2-cam.zoom*cam.x+shx),DPR*(H/2-cam.zoom*cam.y+shy));
+const ground=mode==="raid"?raidGround:homeGround;
+if(ground)ctx.drawImage(ground,-GOX,-GOY);
+const list=mode==="raid"&&R?R.buildings:G.buildings;
+if(mode==="raid"&&R&&!R.over&&R.selected&&R.remaining[R.selected]>0){const a=0.1+0.06*Math.sin(T*3);
+for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++){if(!perimTile(i,j))continue;const x=isoX(i,j),y=isoY(i,j);
+ctx.fillStyle="rgba(73,255,122,"+a+")";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+HW,y+HH);ctx.lineTo(x,y+TH);ctx.lineTo(x-HW,y+HH);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(73,255,122,0.3)";ctx.lineWidth=1;ctx.stroke();}}
+if(P&&mode==="base"){const s=BD[P.t].size;
+for(let j=P.gy;j<P.gy+s;j++)for(let i=P.gx;i<P.gx+s;i++){if(i<0||j<0||i>=GRID||j>=GRID)continue;const x=isoX(i,j),y=isoY(i,j);
+ctx.fillStyle=P.valid?"rgba(73,255,122,0.3)":"rgba(255,83,64,0.35)";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+HW,y+HH);ctx.lineTo(x,y+TH);ctx.lineTo(x-HW,y+HH);ctx.closePath();ctx.fill();ctx.strokeStyle=P.valid?"rgba(73,255,122,0.7)":"rgba(255,83,64,0.8)";ctx.lineWidth=1.5;ctx.stroke();}}
+if(selected&&!selected.dead&&mode==="base"){const b=selected;const p=facePts(isoX(b.x+b.size/2,b.y+b.size/2),isoY(b.x+b.size/2,b.y+b.size/2),b.size,b.size);
+ctx.strokeStyle="rgba(255,176,0,"+(0.6+0.3*Math.sin(T*4))+")";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-T*20;
+ctx.beginPath();ctx.moveTo(p.N.x,p.N.y);ctx.lineTo(p.E.x,p.E.y);ctx.lineTo(p.S.x,p.S.y);ctx.lineTo(p.W.x,p.W.y);ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+const d=BD[b.t];if(d.range){const c=bCenter(b);const r=d.range[b.lvl-1];
+ctx.strokeStyle="rgba(73,255,122,0.5)";ctx.fillStyle="rgba(73,255,122,0.06)";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(c.x,c.y,r*HW*1.414,r*HH*1.414,0,0,TAU);ctx.fill();ctx.stroke();
+if(d.min){ctx.strokeStyle="rgba(255,83,64,0.5)";ctx.beginPath();ctx.ellipse(c.x,c.y,d.min*HW*1.414,d.min*HH*1.414,0,0,TAU);ctx.stroke();}}}
+const draws=[];
+for(const b of list){if(b.dead)continue;if(P&&P.moving===b)continue;const c=bCenter(b);draws.push({depth:b.x+b.y+b.size*1.4,fn:()=>drawBuilding(ctx,b,c.x,c.y)});}
+if(mode==="base"){for(const iu of idleUnits){const wx=iu.bx+Math.sin(T*0.35+iu.seed)*0.5,wy=iu.by+Math.cos(T*0.28+iu.seed*1.7)*0.5;
+draws.push({depth:wx+wy+0.5,fn:()=>drawUnit(ctx,{type:iu.type,seed:iu.seed,dir:iu.dir,atk:0,flash:0,hp:1,maxHp:1,moving:true},isoX(wx,wy),isoY(wx,wy))});}}
+if(mode==="raid"&&R){for(const u of R.units){if(u.dead)continue;draws.push({depth:u.x+u.y+0.5+(UD[u.type].fly?3:0),fn:()=>drawUnit(ctx,u,isoX(u.x,u.y),isoY(u.x,u.y))});}}
+draws.sort((a,b)=>a.depth-b.depth);
+for(const d of draws)d.fn();
+if(mode==="raid"&&R){for(const b of R.buildings){if(b.dead||!b.beam)continue;const bm=b.beam;
+ctx.strokeStyle="rgba(255,83,64,0.9)";ctx.lineWidth=2.5+Math.sin(T*40)*0.8;ctx.shadowColor="#ff5340";ctx.shadowBlur=10;
+ctx.beginPath();ctx.moveTo(bm.x1,bm.y1);ctx.lineTo(bm.x2+rnd(-1.5,1.5),bm.y2+rnd(-1.5,1.5));ctx.stroke();ctx.shadowBlur=0;
+ctx.strokeStyle="rgba(255,220,210,0.9)";ctx.lineWidth=1;ctx.stroke();glowHex(ctx,bm.x2,bm.y2,8,"#ff5340",0.6);}}
+drawProjs(ctx);drawFx(ctx);
+for(const tw of tumbleweeds){ctx.save();ctx.translate(tw.x,tw.y);ctx.rotate(tw.rot);ctx.strokeStyle="rgba(138,116,72,0.8)";ctx.lineWidth=1.4;
+for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(0,0,tw.r*(0.4+i*0.15),tw.r*(0.3+i*0.13),i*0.7,0,TAU);ctx.stroke();}ctx.restore();
+ctx.fillStyle="rgba(0,0,0,0.25)";ctx.beginPath();ctx.ellipse(tw.x,tw.y+tw.r*0.7,tw.r*0.8,tw.r*0.3,0,0,TAU);ctx.fill();}
+for(const b of list){if(b.dead||b.cEnd)continue;const d=BD[b.t];if(!d.rate||b.stored<5)continue;if(mode==="raid")continue;
+const c=bCenter(b);const bob=Math.sin(T*2.5+b.seed)*3;const iy=c.y-bHeight(b)-20+bob;const pulse=1+0.08*Math.sin(T*4+b.seed);
+ctx.save();ctx.translate(c.x,iy);ctx.scale(pulse,pulse);
+if(b.t==="cap")capIcon(ctx,0,0,8);else dropIcon(ctx,0,0,8);
+ctx.restore();}
+if(P&&mode==="base"){const s=BD[P.t].size;const cx=isoX(P.gx+s/2,P.gy+s/2),cy=isoY(P.gx+s/2,P.gy+s/2);
+ctx.globalAlpha=0.7;const mock=P.moving||makeBuilding(P.t,0,0,1);mock.cEnd=0;drawBuilding(ctx,mock,cx,cy);ctx.globalAlpha=1;
+const d=BD[P.t];if(d.range){const r=d.range[0];ctx.strokeStyle="rgba(73,255,122,0.5)";ctx.fillStyle="rgba(73,255,122,0.06)";ctx.beginPath();ctx.ellipse(cx,cy,r*HW*1.414,r*HH*1.414,0,0,TAU);ctx.fill();ctx.stroke();}}
+ctx.setTransform(DPR,0,0,DPR,0,0);}
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(frame);}
+function init(){const offline=load();
+resize();makeIcons();homeGround=buildGround(G.seed,false);rebuildIdle();applyLang();refreshHUD();goHome();cam.x=cam.tx;cam.y=cam.ty;cam.zoom=cam.tz;
+cvs.addEventListener("pointerdown",onDown);
+cvs.addEventListener("pointermove",onMove);
+cvs.addEventListener("pointerup",onUp);
+cvs.addEventListener("pointercancel",onUp);
+cvs.addEventListener("wheel",onWheel,{passive:false});
+cvs.addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("resize",resize);
+addEventListener("keydown",e=>{keys[e.code]=true;
+if(e.code==="Escape"){if(P)cancelPlacement();else if(currentPanel)closePanel();else deselect();}
+if(e.code==="KeyM")toggleMute();
+if(e.code==="Equal"||e.code==="NumpadAdd")cam.tz=clamp(cam.tz*1.2,0.45,2.4);
+if(e.code==="Minus"||e.code==="NumpadSubtract")cam.tz=clamp(cam.tz/1.2,0.45,2.4);});
+addEventListener("keyup",e=>{keys[e.code]=false;});
+addEventListener("beforeunload",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
+document.getElementById("langSel").addEventListener("change",e=>setLang(e.target.value));
+document.getElementById("startLang").addEventListener("change",e=>setLang(e.target.value));
+document.getElementById("muteBtn").addEventListener("click",()=>{initAudio();toggleMute();});
+document.getElementById("achBtn").addEventListener("click",()=>openPanel("ach"));
+document.getElementById("setBtn").addEventListener("click",()=>openPanel("settings"));
+document.getElementById("buildBtn").addEventListener("click",()=>openPanel("shop","res"));
+document.getElementById("trainBtn").addEventListener("click",()=>openPanel("train"));
+document.getElementById("raidBtn").addEventListener("click",()=>openPanel("raid"));
+document.getElementById("modalClose").addEventListener("click",()=>{closePanel();S.click();});
+document.getElementById("modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closePanel();});
+document.getElementById("cardX").addEventListener("click",()=>{deselect();S.click();});
+document.getElementById("placeCancel").addEventListener("click",()=>{cancelPlacement();S.click();});
+document.getElementById("endBtn").addEventListener("click",()=>{S.click();endBattle();});
+document.getElementById("resHome").addEventListener("click",()=>{S.click();exitRaid();});
+document.getElementById("zin").addEventListener("click",()=>{cam.tz=clamp(cam.tz*1.25,0.45,2.4);S.click();});
+document.getElementById("zout").addEventListener("click",()=>{cam.tz=clamp(cam.tz/1.25,0.45,2.4);S.click();});
+document.getElementById("zhome").addEventListener("click",()=>{goHome();S.click();});
+document.getElementById("playBtn").addEventListener("click",()=>{initAudio();if(AC&&AC.state==="suspended")AC.resume();S.click();
+document.getElementById("startOverlay").classList.add("hidden");
+if(G.tut===0){toast(t("welcome"),"gold",4500);G.tut=1;save();
+hintTimers.push(setTimeout(()=>toast(t("hintCollect"),"",5000),4000));
+hintTimers.push(setTimeout(()=>toast(t("hintBuild"),"",5000),14000));
+hintTimers.push(setTimeout(()=>toast(t("hintTrain"),"",5000),26000));}
+else if(offline)toast(t("offline"),"",4000);});
+requestAnimationFrame(frame);}
+init();
+</script>
+</body>
+</html>
